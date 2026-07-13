@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexAds — Carregamentos Facebook</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#0E0E0F;--bg2:#111111;--bg3:#181818;--bg4:#1B1B1B;--card:#181818;
+  --g:#0F8F67;--gh:#14A879;--gd:#0A6D4E;--gg:rgba(15,143,103,.12);
+  --b1:#2A2A2A;--b2:#2D2D2D;--b3:rgba(255,255,255,.06);--b4:rgba(255,255,255,.03);
+  --t1:#FFFFFF;--t2:#A6A6A6;--t3:#6E6E6E;--r:14px;--sb:236px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+.gbg{display:none}
+#auth{position:relative;z-index:1;min-height:100vh;display:none;flex-direction:column}
+#auth.on{display:flex}
+.auth-pill-bar{position:fixed;top:20px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;border:1px solid var(--b2);border-radius:20px;padding:6px 16px;z-index:200;background:rgba(14,14,15,.9);backdrop-filter:blur(12px)}
+.auth-pill-bar span{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--g)}
+.apd{width:5px;height:5px;border-radius:50%;background:var(--g)}
+.apdiv{width:1px;height:12px;background:var(--b2)}
+.auth-split{display:flex;min-height:100vh;width:100%}
+.auth-hero{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:100px 56px 40px;background:var(--bg);border-right:1px solid var(--b1);position:relative;overflow:hidden}
+.auth-hero::before{content:"";position:absolute;bottom:-120px;left:-120px;width:500px;height:500px;background:radial-gradient(circle,rgba(15,143,103,.06) 0%,transparent 65%);pointer-events:none}
+.hero-hl{font-family:"Barlow Condensed",sans-serif;font-size:clamp(36px,4.5vw,60px);font-weight:900;font-style:italic;line-height:1;letter-spacing:-.5px;text-transform:uppercase}
+.hero-hl .g{color:var(--g)}
+.hero-sub{font-size:14px;color:var(--t2);margin-top:16px;line-height:1.7;max-width:380px}
+.hero-trust{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero-trust span{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3)}
+.hero-trust .dot{width:3px;height:3px;border-radius:50%;background:var(--t3)}
+.auth-form-side{width:480px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:80px 48px;background:var(--bg2);position:relative}
+.auth-form-inner{width:100%;max-width:380px}
+.auth-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--b2);border-radius:20px;padding:5px 13px;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--g);margin-bottom:18px}
+.auth-tag-dot{width:5px;height:5px;border-radius:50%;background:var(--g)}
+.auth-hl{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.5px;line-height:1;margin-bottom:6px}
+.auth-hl .g{color:var(--g)}
+.auth-desc{font-size:13px;color:var(--t2);margin-bottom:28px;line-height:1.6}
+.auth-view{display:none}.auth-view.on{display:block}
+.fg{margin-bottom:18px}
+.fl{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--t1);margin-bottom:8px}
+.fl-hint{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);cursor:pointer;transition:color .15s}
+.fl-hint:hover{color:var(--g)}
+.fi{width:100%;background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:13px 15px;color:var(--t1);font-size:14px;font-family:"Inter",sans-serif;outline:none;transition:border-color .2s,background .2s}
+.fi:focus{border-color:var(--g);background:rgba(15,143,103,.04)}
+.fi::placeholder{color:var(--t3)}
+.pw-w{position:relative}
+.pw-w .fi{padding-right:42px}
+.pw-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--t3);font-size:14px;user-select:none;transition:color .15s}
+.pw-eye:hover{color:var(--t2)}
+.btn-enter{width:100%;background:var(--g);color:#fff;border:none;border-radius:10px;padding:15px 24px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:"Inter",sans-serif;transition:background .2s,transform .2s,box-shadow .2s}
+.btn-enter:hover{background:var(--gh);transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.btn-enter:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-enter svg{transition:transform .2s}
+.btn-enter:hover:not(:disabled) svg{transform:translateX(3px)}
+.auth-foot{text-align:center;margin-top:20px;font-size:13px;color:var(--t3)}
+.al{color:var(--g);cursor:pointer;font-weight:700}
+.al:hover{text-decoration:underline}
+.err{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:10px 14px;font-size:12px;color:#ef4444;margin-bottom:14px;display:none}
+.ok{background:rgba(15,143,103,.07);border:1px solid rgba(15,143,103,.2);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--g);margin-bottom:14px;display:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;align-items:flex-start;gap:9px;margin-bottom:18px}
+.chk input{margin-top:2px;accent-color:var(--g);width:14px;height:14px;flex-shrink:0;cursor:pointer}
+.chk label{font-size:12px;color:var(--t2);line-height:1.6;cursor:pointer}
+#toast-container{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--bg3);border:1px solid var(--b2);border-radius:12px;padding:12px 20px;font-size:13px;font-weight:600;color:var(--t1);box-shadow:0 4px 18px rgba(0,0,0,.3);animation:slideIn .2s ease;max-width:340px;text-align:center}
+.toast.success{border-color:rgba(15,143,103,.3);color:#2ecc90}
+.toast.error{border-color:rgba(239,68,68,.2);color:#ef4444}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#app{display:none}
+#app.on{display:flex}
+.sb{width:var(--sb);min-height:100vh;background:var(--bg2);border-right:1px solid var(--b1);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.sb-top{padding:20px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px}
+.sb-lm{width:30px;height:30px;background:var(--g);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex-shrink:0}
+.sb-lt{font-size:13px;font-weight:700;line-height:1;color:var(--t1)}
+.sb-lt small{display:block;font-size:9px;font-weight:500;color:var(--t3);letter-spacing:.3px;margin-top:2px}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.sb-sec{padding:10px 18px 4px;font-size:9px;font-weight:700;color:var(--t3);letter-spacing:1.3px;text-transform:uppercase;margin-top:6px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 18px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;border-left:3px solid transparent;margin:1px 0;transition:all .15s}
+.ni:hover{background:rgba(255,255,255,.03);color:var(--t1)}
+.ni.on{background:var(--gg);color:var(--g);border-left-color:var(--g);font-weight:600}
+.ni svg{width:15px;height:15px;flex-shrink:0;color:#A7A7A7}
+.ni.on svg,.ni:hover svg{color:inherit}
+.ni-badge{margin-left:auto;background:#e53e3e;border-radius:20px;padding:1px 7px;font-size:9px;font-weight:800;color:#fff;flex-shrink:0}
+.ni.red{color:#ef4444}
+.ni.red svg{color:#ef4444}
+.ni.red:hover{background:rgba(239,68,68,.05)}
+.ni.green-wa{color:#25d366}
+.ni.green-wa svg{color:#25d366}
+.sb-foot{padding:14px 12px;border-top:1px solid var(--b1)}
+.sb-user{display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:12px;cursor:pointer;transition:background .15s}
+.sb-user:hover{background:rgba(255,255,255,.04)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.sb-un{font-size:12px;font-weight:600;color:var(--t1)}
+.sb-ur{font-size:10px;color:var(--t3)}
+.main{margin-left:var(--sb);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:50}
+.tb-status{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--t2)}
+.tb-dot{width:6px;height:6px;border-radius:50%;background:#2ecc90}
+.tb-div{width:1px;height:16px;background:var(--b1)}
+.tb-cam{font-size:11px;font-weight:500;color:var(--t3)}
+.tb-cam b{color:var(--t1);font-weight:600}
+.tb-spacer{flex:1}
+.tb-av{width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.tb-info{display:flex;flex-direction:column;align-items:flex-end}
+.tb-name{font-size:12px;font-weight:600;color:var(--t1)}
+.tb-email{font-size:10px;color:var(--t3)}
+.content{padding:28px}
+.page{display:none}.page.on{display:block}
+.dash-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--b2);border-radius:20px;padding:4px 12px;margin-bottom:14px}
+.dash-tag span{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3)}
+.gdot{width:5px;height:5px;border-radius:50%;background:var(--g)}
+.dash-hl{font-family:"Barlow Condensed",sans-serif;font-size:clamp(28px,3.5vw,44px);font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.05;letter-spacing:-.5px;margin-bottom:8px}
+.dash-hl .g{color:var(--g)}
+.dash-sub{font-size:13px;color:var(--t2);line-height:1.7;max-width:500px;margin-bottom:24px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.sc{background:var(--card);border:1px solid var(--b1);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.sc:hover{border-color:var(--b2);transform:translateY(-2px)}
+.sc-lbl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.sc-val{font-size:26px;font-weight:800;line-height:1;color:var(--t1)}
+.sc-sub{font-size:11px;color:var(--t3);margin-top:5px}
+.cta-strip{background:var(--card);border:1px solid var(--b1);border-radius:16px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.cta-strip h2{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.cta-strip p{font-size:12px;color:var(--t2)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.st{font-size:14px;font-weight:700;color:var(--t1)}
+.tw{background:var(--card);border:1px solid var(--b1);border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+table{width:100%;border-collapse:collapse}
+thead th{padding:11px 16px;text-align:left;font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--b1);background:var(--bg4)}
+tbody td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--b1);vertical-align:middle;color:var(--t2)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.bd{width:4px;height:4px;border-radius:50%;background:currentColor}
+.b-y{background:rgba(245,158,11,.08);color:#f59e0b;border:1px solid rgba(245,158,11,.18)}
+.b-o{background:rgba(249,115,22,.08);color:#f97316;border:1px solid rgba(249,115,22,.18)}
+.b-g{background:rgba(15,143,103,.1);color:#2ecc90;border:1px solid rgba(15,143,103,.25)}
+.b-r{background:rgba(239,68,68,.08);color:#ef4444;border:1px solid rgba(239,68,68,.18)}
+.b-b{background:rgba(59,130,246,.08);color:#3b82f6;border:1px solid rgba(59,130,246,.18)}
+.btn-neon{background:var(--g);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,transform .2s,box-shadow .2s;font-family:"Inter",sans-serif}
+.btn-neon:hover{background:var(--gh);transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.btn-ghost{background:transparent;color:var(--t2);border:1px solid var(--b2);border-radius:10px;padding:9px 16px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:"Inter",sans-serif}
+.btn-ghost:hover{background:rgba(255,255,255,.04);color:var(--t1)}
+.btn-ghost.xs{padding:5px 12px;font-size:11px;border-radius:8px}
+.fc{background:var(--card);border:1px solid var(--b1);border-radius:16px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.fct{font-size:11px;font-weight:700;letter-spacing:.5px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--b1);text-transform:uppercase;color:var(--t3)}
+.fgg{margin-bottom:16px}
+.fll{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;display:block}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:11px 14px;color:var(--t1);font-size:13px;font-family:"Inter",sans-serif;outline:none;transition:border-color .2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--g)}
+.form-input::placeholder{color:var(--t3)}
+.form-textarea{resize:vertical;min-height:78px}
+.form-select{appearance:none;cursor:pointer}
+.carregar-grid{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start;max-width:960px}
+.cg-left{display:flex;flex-direction:column;gap:14px}
+.cg-right{display:flex;flex-direction:column;gap:14px}
+.cg-card{background:var(--card);border:1px solid var(--b1);border-radius:16px;padding:20px 22px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.cg-label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--t3);margin-bottom:12px}
+.cg-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cg-fi{width:100%;background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:11px 14px;color:var(--t1);font-size:13px;font-family:"Inter",sans-serif;outline:none;transition:border-color .2s}
+.cg-fi:focus{border-color:var(--g)}
+.cg-fi::placeholder{color:var(--t3)}
+.cg-usd-wrap{display:flex;align-items:center;background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:11px 14px;gap:8px;transition:border-color .2s}
+.cg-usd-wrap:focus-within{border-color:var(--g)}
+.cg-usd-sym{font-size:15px;font-weight:700;color:var(--g)}
+.cg-usd-input{background:transparent;border:none;outline:none;font-size:15px;font-weight:700;color:var(--t1);width:100%;font-family:"Inter",sans-serif}
+.cg-usd-input::placeholder{color:var(--t3)}
+.cg-usd-input::-webkit-outer-spin-button,.cg-usd-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.cg-kz-result{font-size:26px;font-weight:800;color:var(--t1);padding:8px 0 4px}
+.cg-kz-sym{font-size:16px;color:var(--t3);font-weight:600}
+.cg-hint{font-size:11px;color:var(--t3);margin-top:5px}
+.cg-textarea{width:100%;background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:11px 14px;color:var(--t1);font-size:13px;font-family:"Inter",sans-serif;outline:none;resize:none;transition:border-color .2s;line-height:1.6}
+.cg-textarea:focus{border-color:var(--g)}
+.cg-textarea::placeholder{color:var(--t3)}
+.cg-upload{border:1px dashed var(--b2);border-radius:12px;padding:20px 18px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .2s;margin-bottom:12px}
+.cg-upload:hover{background:rgba(15,143,103,.04);border-color:var(--g)}
+.cg-upload-txt{flex:1;font-size:13px;color:var(--t2);line-height:1.6}
+.cg-upload-txt strong{color:var(--t1)}
+.cg-upload-types{font-size:10px;color:var(--t3);white-space:nowrap}
+.cg-notice{display:flex;align-items:flex-start;gap:8px;font-size:11px;color:var(--t3);line-height:1.6;background:rgba(15,143,103,.05);border:1px solid rgba(15,143,103,.15);border-radius:10px;padding:10px 13px}
+.cg-notice svg{flex-shrink:0;margin-top:1px;color:var(--g)}
+.cg-btn-submit{width:100%;background:var(--g);color:#fff;border:none;border-radius:10px;padding:16px 24px;font-size:15px;font-weight:700;font-family:"Inter",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s,transform .2s,box-shadow .2s}
+.cg-btn-submit:hover{background:var(--gh);transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.cg-btn-submit:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.cg-resumo{padding:22px}
+.cg-resumo-title{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);margin-bottom:18px}
+.cg-resumo-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--b1);font-size:13px;color:var(--t2)}
+.cg-resumo-row:last-of-type{border-bottom:none}
+.cg-resumo-val{color:var(--t1);font-weight:600}
+.cg-included{color:var(--g);font-weight:600}
+.cg-resumo-total-row{display:flex;justify-content:space-between;align-items:center;padding-top:16px;margin-top:4px;border-top:1px solid var(--b2)}
+.cg-resumo-total-lbl{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3)}
+.cg-resumo-total-val{font-size:26px;font-weight:800;color:var(--g)}
+.pm-tabs{display:flex;gap:8px;margin-bottom:16px}
+.pm-tab{flex:1;border:1px solid var(--b2);border-radius:12px;padding:13px 14px;cursor:pointer;transition:all .2s;background:var(--bg4)}
+.pm-tab.active{border-color:var(--g);background:rgba(15,143,103,.07)}
+.pm-tab-name{font-size:12px;font-weight:700;color:var(--t2)}
+.pm-tab.active .pm-tab-name{color:var(--g)}
+.pm-tab-desc{font-size:10px;color:var(--t3);margin-top:2px}
+.pm-content{display:none}
+.pm-content.active{display:block}
+.mx-box{background:var(--bg4);border:1px solid var(--b2);border-radius:14px;padding:18px}
+.mx-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mx-logo{width:36px;height:36px;border-radius:8px;background:var(--g);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;color:#fff;text-align:center;line-height:1.2;flex-shrink:0}
+.mx-title{font-size:13px;font-weight:700;color:var(--t1)}
+.mx-sub{font-size:11px;color:var(--t2)}
+.mx-steps{display:flex;flex-direction:column;gap:8px}
+.mx-step{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;background:var(--bg);border:1px solid var(--b1);border-radius:10px}
+.mx-num{width:20px;height:20px;border-radius:50%;background:var(--g);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mx-info{font-size:12px;color:var(--t2);line-height:1.6}
+.mx-info b{color:var(--t1)}
+.oc{background:var(--card);border:1px solid var(--b1);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.osteps{border-left:2px solid var(--b2);margin-left:12px;padding:4px 0 4px 18px}
+.si{padding:6px 0;position:relative;display:flex;align-items:flex-start;gap:7px}
+.si::before{content:"";position:absolute;left:-23px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--b2);border:2px solid var(--bg)}
+.si.done::before{background:var(--g)}
+.si.cur::before{background:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+.slb{font-size:12px;font-weight:600;color:var(--t1)}
+.faq{background:var(--card);border:1px solid var(--b1);border-radius:14px;margin-bottom:8px;cursor:pointer;overflow:hidden;transition:border-color .2s;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.faq:hover{border-color:var(--b2)}
+.faq-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;gap:12px}
+.faq-q{font-size:13px;font-weight:600;color:var(--t1)}
+.faq-ic{flex-shrink:0;color:var(--t3);transition:transform .2s}
+.faq-b{display:none;padding:0 18px 16px;font-size:13px;color:var(--t2);line-height:1.7;border-top:1px solid var(--b1)}
+/* ── STEP INDICATOR ── */
+.step-ind{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:60px}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--bg4);border:2px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--t3);transition:all .2s}
+.step-lbl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;transition:color .2s}
+.step-line{flex:1;height:2px;background:var(--b2);margin-bottom:18px;transition:background .2s}
+.step-ind.active .step-num{background:var(--g);border-color:var(--g);color:#fff}
+.step-ind.active .step-lbl{color:var(--g)}
+.step-ind.done .step-num{background:var(--gd);border-color:var(--g);color:var(--g)}
+.step-ind.done .step-lbl{color:var(--t2)}
+.step-line.done{background:var(--g)}
+.prof-h{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.av-lg{width:52px;height:52px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+.pn{font-size:18px;font-weight:800;color:var(--t1)}
+.pe{font-size:13px;color:var(--t3)}
+#admin-app{display:none}
+#admin-app.on{display:flex}
+.admin-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(15,143,103,.1);border:1px solid rgba(15,143,103,.2);border-radius:20px;padding:3px 12px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--g)}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.asc{background:var(--card);border:1px solid var(--b1);border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.asc-lbl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.asc-val{font-size:28px;font-weight:800;color:var(--t1)}
+.asc-sub{font-size:11px;color:var(--t3);margin-top:5px}
+.admin-tw{background:var(--card);border:1px solid var(--b1);border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.admin-controls{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.admin-search{flex:1;min-width:200px;background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:10px 14px;color:var(--t1);font-size:13px;font-family:"Inter",sans-serif;outline:none;transition:border-color .2s}
+.admin-search:focus{border-color:var(--g)}
+.admin-search::placeholder{color:var(--t3)}
+.admin-filter{background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:10px 14px;color:var(--t1);font-size:12px;font-family:"Inter",sans-serif;outline:none;cursor:pointer}
+.admin-filter:focus{border-color:var(--g)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-overlay.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--b2);border-radius:18px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--b1);position:sticky;top:0;background:var(--bg2);z-index:1}
+.modal-title{font-size:15px;font-weight:700;color:var(--t1)}
+.modal-close{width:30px;height:30px;border-radius:50%;background:var(--bg4);border:1px solid var(--b2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+.modal-close:hover{background:var(--bg3);color:var(--t1)}
+.modal-body{padding:24px}
+.modal-row{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--b1);gap:16px}
+.modal-row:last-of-type{border-bottom:none}
+.modal-lbl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;flex-shrink:0}
+.modal-val{font-size:13px;font-weight:500;color:var(--t1);text-align:right;word-break:break-all}
+.modal-proof{margin-top:16px}
+.modal-proof img{width:100%;border-radius:12px;border:1px solid var(--b2);margin-top:8px}
+.status-select{background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:9px 13px;color:var(--t1);font-size:12px;font-family:"Inter",sans-serif;outline:none;cursor:pointer;margin-right:8px}
+.status-select:focus{border-color:var(--g)}
+.reject-reason{width:100%;background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:10px 13px;color:var(--t1);font-size:12px;font-family:"Inter",sans-serif;outline:none;resize:vertical;min-height:60px;margin-top:12px;display:none}
+.reject-reason:focus{border-color:rgba(239,68,68,.3)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#2ecc90;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(46,204,144,.2)}50%{box-shadow:0 0 0 5px rgba(46,204,144,.05)}}
+.notif-banner{background:rgba(15,143,103,.06);border:1px solid rgba(15,143,103,.2);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:10px;margin-bottom:18px;display:none}
+.notif-banner.on{display:flex}
+.notif-banner svg{flex-shrink:0;color:var(--g)}
+.notif-banner p{font-size:13px;color:var(--t2);line-height:1.5}
+.notif-banner p b{color:var(--t1)}
+.trust-row{display:none}
+@media(max-width:768px){
+  :root{--sb:0px}
+  .sb{transform:translateX(-236px);width:236px;transition:transform .25s}
+  .sb.open{transform:translateX(0)}
+  .sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99}
+  .sb-overlay.on{display:block}
+  .mob-menu-btn{display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:transparent;border:1px solid var(--b2);border-radius:10px;cursor:pointer;color:var(--t2);flex-shrink:0;transition:all .15s}
+  .mob-menu-btn:hover{background:var(--bg4);color:var(--t1)}
+  .main{margin-left:0}
+  .auth-split{flex-direction:column}
+  .auth-hero{display:none}
+  .auth-pill-bar{display:none}
+  .auth-form-side{width:100%;padding:28px 24px 40px}
+  .auth-mobile-logo{display:flex!important}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .admin-stat-grid{grid-template-columns:repeat(2,1fr)}
+  .tb-div.tb-div-desk,.tb-cam.tb-cam-desk{display:none}
+  .tw{overflow-x:auto}
+  table{min-width:560px}
+  .g2{grid-template-columns:1fr}
+  .carregar-grid{grid-template-columns:1fr}
+  .cg-right{order:-1}
+  .cg-two{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .stat-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .sc{padding:16px}
+  .sc-val{font-size:22px}
+  .content{padding:16px 14px}
+  .auth-form-side{padding:24px 18px 36px}
+  .auth-form-inner{margin-top:52px}
+  .auth-hl{font-size:30px}
+  .dash-hl{font-size:28px}
+  .cta-strip{flex-direction:column;gap:14px;align-items:flex-start}
+  .tb-name,.tb-email{display:none}
+}
+</style>
+</head>
+<body>
+<div class="gbg"></div>
+<div id="toast-container"></div>
+
+<!-- ════ AUTH ════ -->
+<div id="auth" class="on">
+  <div class="auth-pill-bar">
+    <div class="apd"></div><span>NexAds</span>
+    
+  </div>
+  <div class="auth-split">
+    <div class="auth-hero">
+      <div>
+        <div class="hero-hl">Pague Facebook<br>em<br><span class="g">Kwanzas.</span></div>
+        <div class="hero-sub">A plataforma feita para anunciantes em Angola.</div>
+      </div>
+    </div>
+    <div class="auth-form-side">
+      <!-- Mobile logo -->
+      <div class="auth-mobile-logo" style="display:none;position:absolute;top:0;left:0;right:0;padding:18px 24px;border-bottom:1px solid var(--b1);align-items:center;gap:10px;background:var(--bg2)">
+        <div style="width:30px;height:30px;background:var(--g);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex-shrink:0">NX</div>
+        <div style="font-size:15px;font-weight:800;color:var(--t1);letter-spacing:-.3px">NexAds</div>
+        <div style="margin-left:auto;font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px">Angola</div>
+      </div>
+      <div class="auth-form-inner" style="margin-top:0">
+        <div id="av-login" class="auth-view on">
+          <div class="auth-tag"><div class="auth-tag-dot"></div>Iniciar Sessão</div>
+          <div class="auth-hl">Bem-vindo<br>de volta.</div>
+          <div class="auth-desc">Entre na sua conta para carregar saldo.</div>
+          <div class="err" id="le"></div>
+          <div class="fg">
+            <div class="fl">Email</div>
+            <input type="email" id="lin-em" class="fi" placeholder="o.teu@email.com">
+          </div>
+          <div class="fg">
+            <div class="fl">Senha <span class="fl-hint" onclick="showAV('forgot')">ESQUECEU?</span></div>
+            <div class="pw-w"><input type="password" id="lin-pw" class="fi" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"><span class="pw-eye" onclick="tpw('lin-pw',this)">👁</span></div>
+          </div>
+          <button type="button" class="btn-enter" id="btn-login" onclick="doLogin()">Entrar<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <div class="auth-foot">Não tem conta? <span class="al" onclick="showAV('register')">Criar conta</span></div>
+        </div>
+        <div id="av-register" class="auth-view">
+          <div class="auth-tag"><div class="auth-tag-dot"></div>Criar Conta</div>
+          <div class="auth-hl">Cria a tua<br>conta.</div>
+          <div class="auth-desc">Junta-te à NexAds e começa a anunciar hoje.</div>
+          <div class="err" id="re"></div>
+          <div class="g2">
+            <div class="fg"><div class="fl">Nome</div><input type="text" id="rn" class="fi" placeholder="João"></div>
+            <div class="fg"><div class="fl">Apelido</div><input type="text" id="ra" class="fi" placeholder="Silva"></div>
+          </div>
+          <div class="fg"><div class="fl">Email</div><input type="email" id="rem" class="fi" placeholder="o.teu@email.com"></div>
+          <div class="fg"><div class="fl">WhatsApp / Telefone</div><input type="tel" id="rtel" class="fi" placeholder="+244 9XX XXX XXX"></div>
+          <div class="fg"><div class="fl">Password</div><div class="pw-w"><input type="password" id="rpw" class="fi" placeholder="Mínimo 8 caracteres"><span class="pw-eye" onclick="tpw('rpw',this)">👁</span></div></div>
+          <div class="fg"><div class="fl">Confirmar password</div><div class="pw-w"><input type="password" id="rpw2" class="fi" placeholder="Repete a password"><span class="pw-eye" onclick="tpw('rpw2',this)">👁</span></div></div>
+          <div class="chk"><input type="checkbox" id="rterms"><label for="rterms">Aceito os <span class="al">Termos</span> e a <span class="al">Política de Privacidade</span></label></div>
+          <button type="button" class="btn-enter" id="btn-register" onclick="doRegister()">Criar conta<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <div class="auth-foot">Já tens conta? <span class="al" onclick="showAV('login')">Iniciar sessão</span></div>
+        </div>
+        <div id="av-forgot" class="auth-view">
+          <div class="auth-tag"><div class="auth-tag-dot"></div>Recuperar acesso</div>
+          <div class="auth-hl">Esqueceste<br>a password?</div>
+          <div class="auth-desc">Indica o teu email e enviamos um link de recuperação.</div>
+          <div class="ok" id="fog-ok">✅ Email enviado! Verifica a caixa de entrada.</div>
+          <div class="fg"><div class="fl">Email</div><input type="email" id="fem" class="fi" placeholder="o.teu@email.com"></div>
+          <button type="button" class="btn-enter" onclick="doForgot()" style="margin-bottom:14px">Enviar link<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+          <div class="auth-foot"><span class="al" onclick="showAV('login')">← Voltar ao login</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP (CLIENTE) ════ -->
+<div id="app">
+  <div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+  <aside class="sb" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-lm">NX</div>
+      <div class="sb-lt">NexAds</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-sec">Principal</div>
+      <div class="ni on" onclick="sp('dashboard',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div>
+      <div class="ni" onclick="sp('carregar',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Carregar saldo</div>
+      <div class="ni" onclick="sp('historico',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Histórico</div>
+      <div class="ni" onclick="sp('estado',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Estado dos pedidos</div>
+      <div class="sb-sec" style="margin-top:12px">Ajuda</div>
+      <div class="ni" onclick="sp('convites',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Convites <span class="ni-badge" id="conv-badge" style="background:var(--g);display:none">0</span></div>
+      <div class="ni" onclick="sp('ajuda',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Central de Ajuda</div>
+      <div class="sb-sec" style="margin-top:12px">Conta</div>
+      <div class="ni" onclick="sp('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil</div>
+      <div class="ni" onclick="window.open('https://wa.me/244932076635','_blank')" style="color:#25d366"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.855L.057 23.885a.5.5 0 00.611.611l6.03-1.471A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.938a9.938 9.938 0 01-5.065-1.383l-.363-.216-3.764.917.934-3.764-.236-.374A9.938 9.938 0 0112 2.062c5.457 0 9.938 4.481 9.938 9.938S17.457 21.938 12 21.938z"/></svg>WhatsApp NexAds</div>
+      <div class="ni red" onclick="doLogout()" style="margin-top:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Terminar sessão</div>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user"><div class="av" id="sb-av">?</div><div><div class="sb-un" id="sb-nm">—</div><div class="sb-ur" id="sb-role-lbl">Cliente</div></div></div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button type="button" class="mob-menu-btn" onclick="toggleSidebar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="tb-status"><div class="tb-dot"></div>Online</div>
+      
+      <div class="tb-spacer"></div>
+      <div class="tb-av" id="tb-av">?</div>
+      <div class="tb-info"><div class="tb-name" id="tb-nm">—</div><div class="tb-email" id="tb-em">—</div></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page on">
+      <div class="content">
+        <div class="dash-tag"><div class="gdot"></div><span>NexAds · Dashboard</span></div>
+        <div class="dash-hl" style="margin-top:4px">Olá, <span class="g" id="dash-name">—</span></div>
+        <div class="notif-banner" id="client-notif">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <p id="client-notif-msg">Pagamento confirmado. O saldo já foi carregado na sua conta de anúncios.</p>
+        </div>
+        <div class="stat-grid">
+          <div class="sc"><div class="sc-lbl">Total carregado</div><div class="sc-val" id="dash-total">R$ 0</div><div class="sc-sub" id="dash-total-kz">0 Kz</div></div>
+          <div class="sc"><div class="sc-lbl">Pedidos totais</div><div class="sc-val" id="dash-count">0</div><div class="sc-sub">Submetidos</div></div>
+          <div class="sc"><div class="sc-lbl">Em processamento</div><div class="sc-val" style="color:#ff7800" id="dash-pending">0</div><div class="sc-sub">A ser confirmado</div></div>
+          <div class="sc"><div class="sc-lbl">Aprovados</div><div class="sc-val" style="color:#00d25a" id="dash-approved">0</div><div class="sc-sub">Concluídos</div></div>
+        </div>
+        <div class="cta-strip">
+          <div><h2>Carregar saldo para Facebook Ads</h2></div>
+          <button type="button" class="btn-neon" onclick="sp('carregar', document.querySelectorAll('#app .ni')[1])">Carregar agora<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+        </div>
+        <div class="sh"><div class="st">Pedidos recentes</div><button type="button" class="btn-ghost xs" onclick="sp('historico', document.querySelectorAll('#app .ni')[2])">Ver todos</button></div>
+        <div class="tw"><table><thead><tr><th>Nº Pedido</th><th>Data</th><th>Valor Kz</th><th>Valor R$</th><th>Estado</th></tr></thead><tbody id="dash-table-body"><tr><td colspan="5" style="text-align:center;color:var(--t3);padding:28px">Ainda não fizeste nenhum pedido.</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CARREGAR SALDO -->
+    <div id="page-carregar" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · Carregar Saldo</span></div>
+
+        <!-- ── ETAPA 1: Valor ── -->
+        <div id="etapa-1" style="max-width:560px">
+          <div class="cg-card" style="margin-bottom:14px">
+            <div class="cg-label" style="margin-bottom:16px">Quanto deseja carregar?</div>
+            <div class="cg-two" style="margin-bottom:16px">
+              <div>
+                <div class="cg-label">Valor em Kz (AOA)</div>
+                <div class="cg-usd-wrap">
+                  <input type="number" id="f-kz" class="cg-usd-input" placeholder="1680" min="1680" oninput="calcFromKz()" onchange="calcFromKz()" onkeyup="calcFromKz()">
+                  <span style="font-size:12px;color:var(--t3);white-space:nowrap">Kz</span>
+                </div>
+                <div class="cg-hint">Mínimo: 1.680 Kz</div>
+              </div>
+              <div>
+                <div class="cg-label">Equivalente em R$</div>
+                <div class="cg-kz-result" id="f-usd-result">R$ 0 <span class="cg-kz-sym">BRL</span></div>
+                <div class="cg-hint">Taxa: 280 Kz = R$ 1</div>
+              </div>
+            </div>
+            <!-- Resumo rápido -->
+            <div style="background:var(--bg4);border:1px solid var(--b2);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--t3)">Valor em Kz</span><span style="color:var(--t1);font-weight:700" id="res-kz2">0 Kz</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--t3)">Equivalente R$</span><span style="color:var(--t1);font-weight:700" id="res-usd2">R$ 0,00</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--t3)">Câmbio</span><span style="color:var(--t2)">280 Kz = R$ 1</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--t3)">Taxa de serviço</span><span style="color:var(--g);font-weight:700">Incluída</span></div>
+              <div style="border-top:1px solid var(--b2);margin-top:4px;padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px">Total a pagar</span>
+                <span style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:var(--g)" id="res-total2">0 Kz</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="cg-btn-submit" onclick="irEtapa(2)">
+            Continuar
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+
+        <!-- ── ETAPA 2: Facebook ── -->
+        <div id="etapa-2" style="max-width:560px;display:none">
+          <div class="cg-card" style="margin-bottom:14px">
+            <div class="cg-label" style="margin-bottom:4px">Como deseja enviar as informações do Facebook Ads?</div>
+            <div style="font-size:12px;color:var(--t3);margin-bottom:18px;line-height:1.6">Precisamos do destino do saldo para processar o pedido. Escolha a opção mais conveniente.</div>
+
+            <!-- Opção 1 — Recomendada -->
+            <div id="opt-qr-wrap" style="border:2px solid var(--g);border-radius:14px;padding:16px 18px;margin-bottom:12px;background:rgba(15,143,103,.04);cursor:pointer" onclick="selectOpt('qr')">
+              <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
+                <div style="width:18px;height:18px;border-radius:50%;background:var(--g);border:2px solid var(--g);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px" id="opt-qr-radio">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div style="flex:1">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                    <span style="font-size:14px;font-weight:700;color:var(--t1)">Enviar print do QR Code</span>
+                    <span style="background:var(--g);color:#fff;font-size:9px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.5px;white-space:nowrap">⭐ RECOMENDADO</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--t2);line-height:1.6;background:rgba(15,143,103,.06);border-radius:8px;padding:10px 12px;border-left:3px solid var(--g)">
+                    Faça uma captura de ecrã (print) do código QR gerado no Facebook Ads e envie abaixo.<br>
+                    <span style="color:var(--g);font-weight:600">É mais rápido, reduz erros e agiliza a confirmação do seu pedido.</span>
+                  </div>
+                </div>
+              </div>
+              <div id="opt-qr-content">
+                <div class="cg-upload" onclick="event.stopPropagation();document.getElementById('f-qr').click()" id="upload-qr-zone" style="margin-bottom:0">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--g)" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <div class="cg-upload-txt"><strong id="qr-upload-label">📎 Selecionar imagem do QR Code</strong><br><span style="font-size:11px;color:var(--t3)">JPG · PNG · máx. 5MB</span></div>
+                </div>
+                <input type="file" id="f-qr" style="display:none" accept="image/*" onchange="onQrSelect(this)">
+              </div>
+            </div>
+
+            <!-- Divisor -->
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <div style="flex:1;height:1px;background:var(--b2)"></div>
+              <span style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px">ou</span>
+              <div style="flex:1;height:1px;background:var(--b2)"></div>
+            </div>
+
+            <!-- Opção 2 -->
+            <div id="opt-link-wrap" style="border:1px solid var(--b2);border-radius:14px;padding:16px 18px;margin-bottom:16px;cursor:pointer;transition:border-color .2s" onclick="selectOpt('link')">
+              <div style="display:flex;align-items:flex-start;gap:12px">
+                <div style="width:18px;height:18px;border-radius:50%;background:transparent;border:2px solid var(--t3);flex-shrink:0;margin-top:2px" id="opt-link-radio"></div>
+                <div style="flex:1">
+                  <div style="font-size:14px;font-weight:700;color:var(--t1);margin-bottom:4px">Colar o link de pagamento</div>
+                  <div style="font-size:12px;color:var(--t2);margin-bottom:10px">Caso prefira, cole o link de pagamento gerado pelo Facebook Ads.</div>
+                  <div id="opt-link-content" style="display:none">
+                    <textarea class="cg-textarea" id="f-fb-link" placeholder="https://www.facebook.com/adsmanager/... ou ID da conta ex: act_XXXXXXXXXX" rows="2" onclick="event.stopPropagation()"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mensagem opcional -->
+            <div style="border-top:1px solid var(--b1);padding-top:16px">
+              <div class="cg-label" style="margin-bottom:6px">Mensagem <span style="color:var(--t3);font-weight:500;text-transform:none;letter-spacing:0">(opcional)</span></div>
+              <textarea class="cg-textarea" id="f-obs" placeholder='Ex: "Este pagamento é para a conta principal."' rows="2"></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px">
+            <button type="button" class="btn-ghost" onclick="irEtapa(1)" style="flex:0 0 auto">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Voltar
+            </button>
+            <button type="button" class="cg-btn-submit" style="flex:1" onclick="irEtapa(3)">
+              Continuar
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ── ETAPA 3: Pagamento ── -->
+        <div id="etapa-3" style="max-width:560px;display:none">
+          <!-- Resumo do pedido -->
+          <div style="background:rgba(15,143,103,.06);border:1px solid rgba(15,143,103,.2);border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;gap:14px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--g)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--t1)">Pedido pronto para pagamento</div>
+              <div style="font-size:12px;color:var(--t2);margin-top:2px">Valor: <b style="color:var(--g)" id="etapa3-kz">0 Kz</b> · <b style="color:var(--g)" id="etapa3-r">R$ 0</b></div>
+            </div>
+          </div>
+
+          <!-- Tabs de método -->
+          <div class="cg-card" style="margin-bottom:14px">
+            <div class="cg-label" style="margin-bottom:14px">Escolha o método de pagamento</div>
+            <div class="pm-tabs">
+              <div class="pm-tab active" onclick="setPM('multicaixa',event)">
+                <div class="pm-tab-name">Multicaixa Express</div>
+                <div class="pm-tab-desc">Transferência instantânea</div>
+              </div>
+              <div class="pm-tab" onclick="setPM('referencia',event)">
+                <div class="pm-tab-name">Pagamento Referência</div>
+                <div class="pm-tab-desc">ATM ou Internet Banking</div>
+              </div>
+            </div>
+
+            <!-- Multicaixa -->
+            <div id="pm-multicaixa" class="pm-content active">
+              <div class="mx-box">
+                <div class="mx-head">
+                  <div class="mx-logo">MX</div>
+                  <div><div class="mx-title">Multicaixa Express</div><div class="mx-sub">Transfere para o número abaixo</div></div>
+                </div>
+                <!-- Número grande com botão copiar -->
+                <div style="background:var(--bg);border:1px solid var(--b2);border-radius:12px;padding:18px;text-align:center;margin-bottom:12px;position:relative">
+                  <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Número Multicaixa Express</div>
+                  <div style="font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:var(--g);letter-spacing:2px;margin-bottom:12px">932 076 635</div>
+                  <button type="button" onclick="navigator.clipboard.writeText('932076635').then(()=>toast('Número copiado!'))" style="background:var(--g);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:Inter,sans-serif">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    Copiar número
+                  </button>
+                </div>
+                <div style="background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-size:12px;color:var(--t2)">Valor a transferir</span>
+                  <span style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:var(--t1)" id="mx-valor">0 Kz</span>
+                </div>
+                <div style="background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:12px;color:var(--t2)">Tempo estimado</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--t1)">5 min – 2 horas</span>
+                </div>
+                <div class="mx-steps" style="margin-top:12px">
+                  <div class="mx-step"><div class="mx-num">1</div><div class="mx-info">Abre o <b>app Multicaixa Express</b></div></div>
+                  <div class="mx-step"><div class="mx-num">2</div><div class="mx-info">Clica em <b>Pagamentos → Telemovel</b></div></div>
+                  <div class="mx-step"><div class="mx-num">3</div><div class="mx-info">Introduz o número <b>932 076 635</b> e o valor exato</div></div>
+                  <div class="mx-step"><div class="mx-num">4</div><div class="mx-info">Clica <b>Confirmar pagamento</b> e submete o pedido abaixo</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Referência -->
+            <div id="pm-referencia" class="pm-content">
+              <div class="mx-box">
+                <div class="mx-head">
+                  <div class="mx-logo" style="font-size:9px">REF</div>
+                  <div><div class="mx-title">Pagamento por Referência</div><div class="mx-sub">ATM ou Internet Banking</div></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+                  <div style="background:var(--bg);border:1px solid var(--b2);border-radius:10px;padding:14px;text-align:center">
+                    <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Entidade</div>
+                    <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--g);margin-bottom:8px">10116</div>
+                    <button type="button" onclick="navigator.clipboard.writeText('10116').then(()=>toast('Entidade copiada!'))" style="background:transparent;border:1px solid var(--b2);border-radius:6px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;font-family:Inter,sans-serif">Copiar</button>
+                  </div>
+                  <div style="background:var(--bg);border:1px solid var(--b2);border-radius:10px;padding:14px;text-align:center">
+                    <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Referência</div>
+                    <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:var(--g);margin-bottom:8px">932 076 635</div>
+                    <button type="button" onclick="navigator.clipboard.writeText('932076635').then(()=>toast('Referência copiada!'))" style="background:transparent;border:1px solid var(--b2);border-radius:6px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;font-family:Inter,sans-serif">Copiar</button>
+                  </div>
+                </div>
+                <div style="background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-size:12px;color:var(--t2)">Valor a pagar</span>
+                  <span style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:var(--t1)" id="ref-valor">0 Kz</span>
+                </div>
+                <div class="mx-steps" style="margin-top:12px">
+                  <div class="mx-step"><div class="mx-num">1</div><div class="mx-info">Vai ao <b>ATM</b> ou entra no <b>Internet Banking</b></div></div>
+                  <div class="mx-step"><div class="mx-num">2</div><div class="mx-info">Escolhe <b>Pagamentos de Serviços</b></div></div>
+                  <div class="mx-step"><div class="mx-num">3</div><div class="mx-info">Entidade <b>10116</b> — Referência <b>932 076 635</b></div></div>
+                  <div class="mx-step"><div class="mx-num">4</div><div class="mx-info">Submete o pedido abaixo após o pagamento</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dados ocultos (preenchidos automaticamente) -->
+          <input type="hidden" id="f-nome">
+          <input type="hidden" id="f-tel">
+          <input type="hidden" id="f-email">
+
+          <!-- Upload comprovativo de pagamento -->
+          <div class="cg-card" style="margin-bottom:14px">
+            <div class="cg-label" style="margin-bottom:4px">Comprovativo de pagamento</div>
+            <div style="font-size:12px;color:var(--t3);margin-bottom:14px;line-height:1.6">Após efectuar o pagamento, anexe o comprovativo abaixo para confirmarmos o pedido mais rapidamente.</div>
+            <div class="cg-upload" onclick="document.getElementById('f-comp').click()" id="upload-zone">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--g)" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <div class="cg-upload-txt"><strong id="upload-label">Clique para anexar o comprovativo</strong><br><span id="upload-sub" style="font-size:11px;color:var(--t3)">PDF · JPG · PNG · máx. 10MB</span></div>
+            </div>
+            <input type="file" id="f-comp" style="display:none" accept="image/*,.pdf" onchange="onFileSelect(this)" onclick="event.stopPropagation()">
+            <div class="cg-notice">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--g)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Verificamos manualmente cada comprovativo. Tempo médio de confirmação: 5 min a 2 horas.
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px">
+            <button type="button" class="btn-ghost" onclick="irEtapa(2)" style="flex:0 0 auto">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Voltar
+            </button>
+            <button type="button" class="cg-btn-submit" style="flex:1" id="btn-submit-pedido" onclick="enviarPedido()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              CONFIRMAR E ENVIAR PEDIDO
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div id="page-historico" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · Histórico</span></div>
+        <div style="display:flex;gap:9px;margin-bottom:16px">
+          <input type="text" class="form-input" style="max-width:240px" placeholder="Pesquisar pedido..." oninput="filterHistorico(this.value)">
+          <select class="form-select" style="width:auto;min-width:150px" onchange="filterHistoricoStatus(this.value)">
+            <option value="">Todos os estados</option>
+            <option value="pendente">Pendente</option>
+            <option value="em_analise">Em análise</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="rejeitado">Rejeitado</option>
+          </select>
+        </div>
+        <div class="tw"><table><thead><tr><th>Nº Pedido</th><th>Data</th><th>Valor Kz</th><th>Valor R$</th><th>Método</th><th>Estado</th></tr></thead><tbody id="historico-body"><tr><td colspan="6" style="text-align:center;color:var(--t3);padding:28px">Sem pedidos.</td></tr></tbody></table></div>
+        <div style="margin-top:9px;font-size:10px;color:var(--t3);text-align:right" id="hist-count">0 registos</div>
+      </div>
+    </div>
+
+    <!-- ESTADO -->
+    <div id="page-estado" class="page">
+      <div class="content" style="max-width:640px">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · Estado dos Pedidos</span></div>
+        <div id="estado-list"><p style="color:var(--t3);font-size:13px">Sem pedidos activos.</p></div>
+      </div>
+    </div>
+
+    <!-- CONVITES -->
+    <div id="page-convites" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · Programa de Convites</span></div>
+        <div style="max-width:700px">
+          <!-- Hero convites -->
+          <div style="background:var(--card);border:1px solid var(--b1);border-radius:16px;padding:28px;margin-bottom:16px;box-shadow:0 4px 18px rgba(0,0,0,.25);position:relative;overflow:hidden">
+            <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(15,143,103,.08) 0%,transparent 65%);pointer-events:none"></div>
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+              <div style="width:46px;height:46px;background:var(--g);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px">🎁</div>
+              <div>
+                <div style="font-size:16px;font-weight:800;color:var(--t1);margin-bottom:3px">Convida amigos. Ganha Kz.</div>
+                <div style="font-size:13px;color:var(--t2)">Por cada amigo que carregar <b style="color:var(--t1)">10.000 Kz ou mais</b>, ganhas <b style="color:var(--g)">1.000 Kz</b> de bónus.</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px">
+              <div style="background:var(--bg4);border:1px solid var(--b2);border-radius:12px;padding:14px;text-align:center">
+                <div style="font-size:22px;font-weight:800;color:var(--g)" id="conv-total-convidados">0</div>
+                <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-top:4px;font-weight:700">Convidados</div>
+              </div>
+              <div style="background:var(--bg4);border:1px solid var(--b2);border-radius:12px;padding:14px;text-align:center">
+                <div style="font-size:22px;font-weight:800;color:var(--g)" id="conv-total-activados">0</div>
+                <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-top:4px;font-weight:700">Activados</div>
+              </div>
+              <div style="background:var(--bg4);border:1px solid var(--b2);border-radius:12px;padding:14px;text-align:center">
+                <div style="font-size:22px;font-weight:800;color:var(--g)" id="conv-total-ganho">0 Kz</div>
+                <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-top:4px;font-weight:700">Total ganho</div>
+              </div>
+            </div>
+            <!-- Link de convite -->
+            <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">O teu link de convite</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div style="flex:1;background:var(--bg4);border:1px solid var(--b2);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--g);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="conv-link-display">A gerar...</div>
+              <button type="button" class="btn-neon" onclick="copyConviteLink()" style="flex-shrink:0;white-space:nowrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                Copiar
+              </button>
+              <button type="button" class="btn-ghost" onclick="shareWhatsApp()" style="flex-shrink:0;white-space:nowrap;display:flex;align-items:center;gap:6px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="color:#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.855L.057 23.885a.5.5 0 00.611.611l6.03-1.471A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.938a9.938 9.938 0 01-5.065-1.383l-.363-.216-3.764.917.934-3.764-.236-.374A9.938 9.938 0 0112 2.062c5.457 0 9.938 4.481 9.938 9.938S17.457 21.938 12 21.938z"/></svg>
+                WhatsApp
+              </button>
+            </div>
+          </div>
+
+          <!-- Como funciona -->
+          <div style="background:var(--card);border:1px solid var(--b1);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 4px 18px rgba(0,0,0,.25)">
+            <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px">Como funciona</div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--b1)">
+                <div style="width:28px;height:28px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">1</div>
+                <div><div style="font-size:13px;font-weight:600;color:var(--t1);margin-bottom:2px">Copia o teu link de convite</div><div style="font-size:12px;color:var(--t2)">O link é único e está associado à tua conta.</div></div>
+              </div>
+              <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--b1)">
+                <div style="width:28px;height:28px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">2</div>
+                <div><div style="font-size:13px;font-weight:600;color:var(--t1);margin-bottom:2px">O teu amigo regista-se pelo link</div><div style="font-size:12px;color:var(--t2)">Ele clica no link, cria conta e fica associado a ti.</div></div>
+              </div>
+              <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--b1)">
+                <div style="width:28px;height:28px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">3</div>
+                <div><div style="font-size:13px;font-weight:600;color:var(--t1);margin-bottom:2px">O amigo carrega 10.000 Kz ou mais</div><div style="font-size:12px;color:var(--t2)">O pedido tem de ser aprovado pela equipa NexAds.</div></div>
+              </div>
+              <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0">
+                <div style="width:28px;height:28px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">4</div>
+                <div><div style="font-size:13px;font-weight:600;color:var(--t1);margin-bottom:2px">Ganhas 1.000 Kz de bónus</div><div style="font-size:12px;color:var(--t2)">O bónus é creditado automaticamente na tua conta.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de convidados -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="font-size:14px;font-weight:700;color:var(--t1)">Os teus convidados</div>
+          </div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Nome</th><th>Data registo</th><th>Carregou</th><th>Estado</th><th>Bónus</th></tr></thead>
+              <tbody id="conv-table-body"><tr><td colspan="5" style="text-align:center;color:var(--t3);padding:28px">Ainda não convidaste ninguém. Partilha o teu link!</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AJUDA -->
+    <div id="page-ajuda" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · Central de Ajuda</span></div>
+        <div style="max-width:600px">
+          <div class="faq" onclick="tFaq(this)"><div class="faq-h"><div class="faq-q">Como funciona o pagamento via Multicaixa Express?</div><svg class="faq-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-b">Transferes o valor em Kz para o nosso número Multicaixa Express (932 076 635), tiras print do comprovativo e submetes na plataforma. Processamos em até 2 horas.</div></div>
+          <div class="faq" onclick="tFaq(this)"><div class="faq-h"><div class="faq-q">Como é calculada a conversão Kz → R$?</div><svg class="faq-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-b">Taxa actual: 280 Kz = R$ 1. Exemplo: 12.000 Kz ÷ 200 = R$ 60. Usa a calculadora na página de carregamento.</div></div>
+          <div class="faq" onclick="tFaq(this)"><div class="faq-h"><div class="faq-q">Qual o valor mínimo para carregar?</div><svg class="faq-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-b">Mínimo de 1.680 Kz (R$ 6).</div></div>
+          <div class="faq" onclick="tFaq(this)"><div class="faq-h"><div class="faq-q">O pedido está há mais de 2h. O que faço?</div><svg class="faq-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-b">Contacta-nos pelo WhatsApp (+244 932 076 635) com o número do pedido. Pedidos fora do horário 8h–18h são processados na manhã seguinte.</div></div>
+          <div class="faq" onclick="tFaq(this)"><div class="faq-h"><div class="faq-q">Posso cancelar um pedido?</div><svg class="faq-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-b">Pedidos com estado "Pendente" podem ser cancelados. Pedidos em análise requerem contacto com o suporte.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div id="page-perfil" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · Perfil</span></div>
+        <div style="max-width:520px">
+
+          <!-- Foto de perfil -->
+          <div class="fc" style="margin-bottom:14px">
+            <div class="fct">Foto de perfil</div>
+            <div style="display:flex;align-items:center;gap:20px">
+              <!-- Avatar -->
+              <div style="position:relative;flex-shrink:0">
+                <div id="p-av-wrap" style="width:80px;height:80px;border-radius:50%;background:var(--g);border:3px solid var(--b2);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;cursor:pointer;transition:all .2s" onclick="document.getElementById('foto-input').click()">
+                  <span id="p-av-init">?</span>
+                  <img id="p-av-img" src="" alt="Foto" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;inset:0">
+                </div>
+                <!-- Botão de câmera por cima -->
+                <div onclick="document.getElementById('foto-input').click()" style="position:absolute;bottom:0;right:0;width:26px;height:26px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--bg3);transition:background .2s" onmouseover="this.style.background='var(--gh)'" onmouseout="this.style.background='var(--g)'">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+              </div>
+              <!-- Info e botões -->
+              <div style="flex:1">
+                <div id="p-nm" style="font-size:17px;font-weight:800;color:var(--t1);margin-bottom:3px">—</div>
+                <div id="p-em" style="font-size:12px;color:var(--t3);margin-bottom:12px">—</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="btn-neon" style="font-size:11px;padding:7px 14px" onclick="document.getElementById('foto-input').click()">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Alterar foto
+                  </button>
+                  <button type="button" class="btn-ghost" style="font-size:11px;padding:7px 14px;color:#ef4444;border-color:rgba(239,68,68,.2)" onclick="removerFoto()" id="btn-remover-foto" style="display:none">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                    Remover
+                  </button>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="foto-input" style="display:none" accept="image/*" onchange="uploadFotoPerfil(this)">
+            <div id="foto-progress" style="display:none;margin-top:14px">
+              <div style="background:var(--bg4);border-radius:20px;height:4px;overflow:hidden">
+                <div id="foto-progress-bar" style="height:100%;background:var(--g);width:0%;transition:width .3s;border-radius:20px"></div>
+              </div>
+              <div style="font-size:11px;color:var(--t3);margin-top:6px" id="foto-progress-txt">A enviar foto...</div>
+            </div>
+            <div style="margin-top:12px;font-size:11px;color:var(--t3)">Formatos aceites: JPG, PNG, WEBP · Tamanho máximo: 2MB</div>
+          </div>
+
+          <!-- Informações da conta -->
+          <div class="fc" style="margin-bottom:14px">
+            <div class="fct">Informações da conta</div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b1);font-size:13px">
+                <span style="color:var(--t3)">Nome completo</span>
+                <span style="color:var(--t1);font-weight:600" id="info-nome">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b1);font-size:13px">
+                <span style="color:var(--t3)">Email</span>
+                <span style="color:var(--t1);font-weight:600" id="info-email">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b1);font-size:13px">
+                <span style="color:var(--t3)">Telefone</span>
+                <span style="color:var(--t1);font-weight:600" id="info-tel">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:13px">
+                <span style="color:var(--t3)">Membro desde</span>
+                <span style="color:var(--t1);font-weight:600" id="info-desde">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alterar password -->
+          <div class="fc">
+            <div class="fct">Alterar password</div>
+            <div class="fgg"><label class="fll">Nova password</label><input type="password" id="pw-new" class="form-input" placeholder="••••••••"></div>
+            <div style="margin-top:16px;text-align:right"><button type="button" class="btn-neon" onclick="changePassword()">Alterar</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ADMIN APP ════ -->
+<div id="admin-app">
+  <div class="sb-overlay" id="admin-sb-overlay" onclick="closeAdminSidebar()"></div>
+  <aside class="sb" id="admin-sidebar">
+    <div class="sb-top">
+      <div class="sb-lm" style="background:#ff7800;color:#fff">NX</div>
+      <div class="sb-lt">NexAds Admin</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-sec">Gestão</div>
+      <div class="ni on" onclick="adminSp('pedidos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>Todos os pedidos <span class="ni-badge" id="admin-badge-count" style="display:none">0</span></div>
+      <div class="ni" onclick="adminSp('historico',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>O meu histórico</div>
+      <div class="ni" onclick="adminSp('operacoes',this);loadOperacoes()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Operações <span style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:#2ecc90;animation:pulse 2s infinite;flex-shrink:0"></span></div>
+      <div class="sb-sec" style="margin-top:8px">Relatórios</div>
+      <div class="ni" onclick="adminSp('rel-users',this);loadRelUsers()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Utilizadores</div>
+      <div class="ni" onclick="adminSp('rel-financeiro',this);loadRelFinanceiro()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Financeiro</div>
+      <div class="ni" onclick="adminSp('rel-pedidos',this);loadRelPedidos()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Pedidos</div>
+      <div class="ni" onclick="adminSp('dashboard',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Estatísticas</div>
+      <div class="ni" onclick="adminSp('logs',this);loadLogs()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Logs</div>
+      <div class="sb-sec" style="margin-top:8px">Conta</div>
+      <div class="ni" onclick="window.open('https://wa.me/244932076635','_blank')" style="color:#25d366"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.855L.057 23.885a.5.5 0 00.611.611l6.03-1.471A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.938a9.938 9.938 0 01-5.065-1.383l-.363-.216-3.764.917.934-3.764-.236-.374A9.938 9.938 0 0112 2.062c5.457 0 9.938 4.481 9.938 9.938S17.457 21.938 12 21.938z"/></svg>WhatsApp NexAds</div>
+      <div class="ni red" onclick="doLogout()" style="margin-top:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Terminar sessão</div>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user"><div class="av" style="background:#ff7800" id="admin-av">A</div><div><div class="sb-un" id="admin-nm">Admin</div><div class="sb-ur" id="admin-role">Administrador</div></div></div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button type="button" class="mob-menu-btn" onclick="toggleAdminSidebar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="tb-status"><div class="live-dot"></div>Tempo real</div>
+      <div class="tb-spacer"></div>
+      <span class="admin-badge">Área Administrativa</span>
+    </div>
+
+    <!-- ADMIN PEDIDOS -->
+    <div id="admin-page-pedidos" class="page on">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · Todos os Pedidos</span></div>
+        <div class="admin-controls">
+          <input type="text" class="admin-search" placeholder="🔍  Pesquisar por nome, email, nº pedido..." oninput="adminSearch(this.value)">
+          <select class="admin-filter" onchange="adminFilterStatus(this.value)">
+            <option value="">Todos os estados</option>
+            <option value="pendente">Pendente</option>
+            <option value="em_analise">Em análise</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="rejeitado">Rejeitado</option>
+          </select>
+          <button type="button" class="btn-ghost xs" onclick="loadAdminPedidos()">↻ Actualizar</button>
+        </div>
+        <div class="admin-tw">
+          <table>
+            <thead><tr><th>Nº</th><th>Cliente</th><th>Email</th><th>Telefone</th><th>AOA</th><th>R$</th><th>Método</th><th>Data</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="admin-table-body"><tr><td colspan="10" style="text-align:center;color:var(--t3);padding:28px">A carregar pedidos...</td></tr></tbody>
+          </table>
+        </div>
+        <div style="margin-top:9px;font-size:10px;color:var(--t3);text-align:right" id="admin-count">0 pedidos</div>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD STATS -->
+    <!-- ADMIN HISTÓRICO PESSOAL -->
+    <div id="admin-page-historico" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · O meu histórico</span></div>
+        <div class="admin-controls">
+          <input type="text" class="admin-search" placeholder="🔍  Pesquisar..." oninput="adminHistoricoSearch(this.value)">
+          <select class="admin-filter" onchange="adminHistoricoFilterStatus(this.value)">
+            <option value="">Todos os estados</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="rejeitado">Rejeitado</option>
+            <option value="em_analise">Em análise</option>
+          </select>
+        </div>
+        <div class="admin-tw">
+          <table>
+            <thead><tr><th>Nº</th><th>Cliente</th><th>Email</th><th>AOA</th><th>R$</th><th>Data</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="admin-historico-body"><tr><td colspan="8" style="text-align:center;color:var(--t3);padding:28px">Ainda não trataste nenhum pedido.</td></tr></tbody>
+          </table>
+        </div>
+        <div style="margin-top:9px;font-size:10px;color:var(--t3);text-align:right" id="admin-hist-count">0 pedidos</div>
+      </div>
+    </div>
+
+    <div id="admin-page-dashboard" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>NexAds · Estatísticas</span></div>
+
+        <!-- Linha 1: 4 cards principais -->
+        <div class="admin-stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+          <div class="asc">
+            <div class="asc-lbl">Total faturado hoje</div>
+            <div class="asc-val" style="color:var(--g)" id="astat-faturado-hoje">0 Kz</div>
+            <div class="asc-sub" id="astat-faturado-hoje-r">R$ 0</div>
+          </div>
+          <div class="asc">
+            <div class="asc-lbl">Pedidos hoje</div>
+            <div class="asc-val" id="astat-pedidos-hoje">0</div>
+            <div class="asc-sub">Submetidos hoje</div>
+          </div>
+          <div class="asc">
+            <div class="asc-lbl">Lucro hoje</div>
+            <div class="asc-val" style="color:var(--g)" id="astat-lucro-hoje">0 Kz</div>
+            <div class="asc-sub">13 Kz por R$</div>
+          </div>
+          <div class="asc">
+            <div class="asc-lbl">Saldo Meta (R$)</div>
+            <div class="asc-val" style="color:#3b82f6" id="astat-meta">R$ 0</div>
+            <div class="asc-sub">Total aprovado hoje</div>
+          </div>
+        </div>
+
+        <!-- Linha 2: 4 cards secundários -->
+        <div class="admin-stat-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="asc">
+            <div class="asc-lbl">Total pedidos</div>
+            <div class="asc-val" id="astat-total">0</div>
+            <div class="asc-sub">Todos os tempos</div>
+          </div>
+          <div class="asc">
+            <div class="asc-lbl">Pendentes</div>
+            <div class="asc-val" style="color:#f59e0b" id="astat-pending">0</div>
+            <div class="asc-sub">Aguardam acção</div>
+          </div>
+          <div class="asc">
+            <div class="asc-lbl">Aprovados</div>
+            <div class="asc-val" style="color:#2ecc90" id="astat-approved">0</div>
+            <div class="asc-sub">Total aprovados</div>
+          </div>
+          <div class="asc">
+            <div class="asc-lbl">Clientes activos</div>
+            <div class="asc-val" style="color:var(--g)" id="astat-clientes">0</div>
+            <div class="asc-sub">Contas registadas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN OPERAÇÕES (DASHBOARD TEMPO REAL) -->
+    <div id="admin-page-operacoes" class="page">
+      <div class="content">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+          <div class="dash-tag"><div class="gdot"></div><span>Operações em Tempo Real</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#2ecc90;font-weight:600"><div class="live-dot"></div>Ao vivo</div>
+        </div>
+
+        <!-- Utilizadores -->
+        <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">👥 Utilizadores</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px">
+          <div class="asc"><div class="asc-lbl">Total cadastrados</div><div class="asc-val" id="op-users-total">—</div><div class="asc-sub">Todos os tempos</div></div>
+          <div class="asc"><div class="asc-lbl">Novos hoje</div><div class="asc-val" style="color:var(--g)" id="op-users-hoje">—</div><div class="asc-sub">Cadastros hoje</div></div>
+          <div class="asc"><div class="asc-lbl">Esta semana</div><div class="asc-val" id="op-users-semana">—</div><div class="asc-sub">Últimos 7 dias</div></div>
+          <div class="asc"><div class="asc-lbl">Este mês</div><div class="asc-val" id="op-users-mes">—</div><div class="asc-sub">Mês actual</div></div>
+          <div class="asc"><div class="asc-lbl">Contas activas</div><div class="asc-val" style="color:#2ecc90" id="op-users-activos">—</div><div class="asc-sub">Com pedidos</div></div>
+          <div class="asc"><div class="asc-lbl">Sem pedidos</div><div class="asc-val" style="color:var(--t3)" id="op-users-inativos">—</div><div class="asc-sub">Nunca carregaram</div></div>
+        </div>
+
+        <!-- Pedidos -->
+        <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">📋 Pedidos</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px">
+          <div class="asc"><div class="asc-lbl">Total pedidos</div><div class="asc-val" id="op-ped-total">—</div></div>
+          <div class="asc"><div class="asc-lbl">Concluídos</div><div class="asc-val" style="color:#2ecc90" id="op-ped-aprovados">—</div></div>
+          <div class="asc"><div class="asc-lbl">Pendentes</div><div class="asc-val" style="color:#f59e0b" id="op-ped-pendentes">—</div></div>
+          <div class="asc"><div class="asc-lbl">Rejeitados</div><div class="asc-val" style="color:#ef4444" id="op-ped-rejeitados">—</div></div>
+        </div>
+
+        <!-- Faturamento -->
+        <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">💰 Faturamento</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px">
+          <div class="asc"><div class="asc-lbl">Hoje</div><div class="asc-val" style="color:var(--g)" id="op-fat-hoje">—</div><div class="asc-sub" id="op-fat-hoje-r">—</div></div>
+          <div class="asc"><div class="asc-lbl">Esta semana</div><div class="asc-val" id="op-fat-semana">—</div></div>
+          <div class="asc"><div class="asc-lbl">Este mês</div><div class="asc-val" id="op-fat-mes">—</div></div>
+          <div class="asc"><div class="asc-lbl">Total plataforma</div><div class="asc-val" style="color:var(--g)" id="op-fat-total">—</div></div>
+        </div>
+
+        <!-- Feed em tempo real -->
+        <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">⚡ Actividade recente</div>
+        <div class="tw" id="op-feed" style="max-height:320px;overflow-y:auto">
+          <table><thead><tr><th>Evento</th><th>Detalhe</th><th>Hora</th></tr></thead>
+          <tbody id="op-feed-body"><tr><td colspan="3" style="text-align:center;color:var(--t3);padding:20px">Aguardando actividade...</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN RELATÓRIO UTILIZADORES -->
+    <div id="admin-page-rel-users" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>Relatório de Utilizadores</span></div>
+        <div class="admin-controls" style="margin-bottom:16px">
+          <select class="admin-filter" id="rel-users-periodo" onchange="loadRelUsers()">
+            <option value="hoje">Hoje</option>
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="mes">Este mês</option>
+            <option value="ano">Este ano</option>
+            <option value="total">Todos</option>
+          </select>
+          <button type="button" class="btn-ghost xs" onclick="loadRelUsers()">↻ Actualizar</button>
+          <button type="button" class="btn-neon" style="margin-left:auto" onclick="exportRelUsers('pdf')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            PDF
+          </button>
+          <button type="button" class="btn-ghost xs" onclick="exportRelUsers('xlsx')">Excel</button>
+          <button type="button" class="btn-ghost xs" onclick="exportRelUsers('csv')">CSV</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px">
+          <div class="asc"><div class="asc-lbl">Total no período</div><div class="asc-val" id="rel-users-count">0</div></div>
+          <div class="asc"><div class="asc-lbl">Com pedidos</div><div class="asc-val" style="color:var(--g)" id="rel-users-ativos">0</div></div>
+          <div class="asc"><div class="asc-lbl">Sem pedidos</div><div class="asc-val" style="color:var(--t3)" id="rel-users-inativos">0</div></div>
+        </div>
+        <div class="admin-tw">
+          <table>
+            <thead><tr><th>Nome</th><th>Email</th><th>Telefone</th><th>Cadastro</th><th>Pedidos</th><th>Total Kz</th><th>Status</th></tr></thead>
+            <tbody id="rel-users-body"><tr><td colspan="7" style="text-align:center;color:var(--t3);padding:28px">A carregar...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN RELATÓRIO FINANCEIRO -->
+    <div id="admin-page-rel-financeiro" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>Relatório Financeiro</span></div>
+        <div class="admin-controls" style="margin-bottom:16px">
+          <select class="admin-filter" id="rel-fin-periodo" onchange="loadRelFinanceiro()">
+            <option value="hoje">Hoje</option>
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="mes">Este mês</option>
+            <option value="ano">Este ano</option>
+            <option value="total">Total</option>
+          </select>
+          <button type="button" class="btn-ghost xs" onclick="loadRelFinanceiro()">↻ Actualizar</button>
+          <button type="button" class="btn-neon" style="margin-left:auto" onclick="exportRelFin('pdf')">PDF</button>
+          <button type="button" class="btn-ghost xs" onclick="exportRelFin('xlsx')">Excel</button>
+          <button type="button" class="btn-ghost xs" onclick="exportRelFin('csv')">CSV</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px">
+          <div class="asc"><div class="asc-lbl">Receita total</div><div class="asc-val" style="color:var(--g)" id="fin-receita-total">0 Kz</div><div class="asc-sub" id="fin-receita-total-r">R$ 0</div></div>
+          <div class="asc"><div class="asc-lbl">Nº vendas</div><div class="asc-val" id="fin-vendas">0</div></div>
+          <div class="asc"><div class="asc-lbl">Ticket médio</div><div class="asc-val" id="fin-ticket">0 Kz</div></div>
+          <div class="asc"><div class="asc-lbl">Lucro estimado</div><div class="asc-val" style="color:var(--g)" id="fin-lucro">0 Kz</div><div class="asc-sub">13 Kz por R$</div></div>
+        </div>
+        <!-- Gráfico de barras simples -->
+        <div class="tw" style="padding:20px;margin-bottom:16px">
+          <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px">Faturamento por dia</div>
+          <div id="fin-chart" style="display:flex;align-items:flex-end;gap:4px;height:120px;overflow-x:auto;padding-bottom:8px"></div>
+          <div id="fin-chart-labels" style="display:flex;gap:4px;margin-top:4px;overflow-x:auto"></div>
+        </div>
+        <div class="admin-tw">
+          <table>
+            <thead><tr><th>Nº Pedido</th><th>Cliente</th><th>Data</th><th>Valor Kz</th><th>Valor R$</th><th>Método</th><th>Estado</th></tr></thead>
+            <tbody id="fin-table-body"><tr><td colspan="7" style="text-align:center;color:var(--t3);padding:28px">A carregar...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN RELATÓRIO PEDIDOS -->
+    <div id="admin-page-rel-pedidos" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>Relatório de Pedidos</span></div>
+        <div class="admin-controls" style="margin-bottom:16px">
+          <select class="admin-filter" id="rel-ped-periodo" onchange="loadRelPedidos()">
+            <option value="hoje">Hoje</option>
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="mes">Este mês</option>
+            <option value="ano">Este ano</option>
+            <option value="total">Total</option>
+          </select>
+          <button type="button" class="btn-ghost xs" onclick="loadRelPedidos()">↻ Actualizar</button>
+          <button type="button" class="btn-neon" style="margin-left:auto" onclick="exportRelPed('pdf')">PDF</button>
+          <button type="button" class="btn-ghost xs" onclick="exportRelPed('xlsx')">Excel</button>
+          <button type="button" class="btn-ghost xs" onclick="exportRelPed('csv')">CSV</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px">
+          <div class="asc"><div class="asc-lbl">Total</div><div class="asc-val" id="rp-total">0</div></div>
+          <div class="asc"><div class="asc-lbl">Concluídos</div><div class="asc-val" style="color:#2ecc90" id="rp-aprovados">0</div></div>
+          <div class="asc"><div class="asc-lbl">Pendentes</div><div class="asc-val" style="color:#f59e0b" id="rp-pendentes">0</div></div>
+          <div class="asc"><div class="asc-lbl">Rejeitados</div><div class="asc-val" style="color:#ef4444" id="rp-rejeitados">0</div></div>
+        </div>
+        <div class="admin-tw">
+          <table>
+            <thead><tr><th>Nº</th><th>Cliente</th><th>Data</th><th>Valor Kz</th><th>Valor R$</th><th>Método</th><th>Estado</th><th>Tratado por</th></tr></thead>
+            <tbody id="rp-table-body"><tr><td colspan="8" style="text-align:center;color:var(--t3);padding:28px">A carregar...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN LOGS -->
+    <div id="admin-page-logs" class="page">
+      <div class="content">
+        <div class="dash-tag" style="margin-bottom:18px"><div class="gdot"></div><span>Logs de Actividade</span></div>
+        <div class="admin-controls" style="margin-bottom:16px">
+          <input type="text" class="admin-search" placeholder="🔍  Pesquisar logs..." oninput="filterLogs(this.value)">
+          <button type="button" class="btn-ghost xs" onclick="loadLogs()">↻ Actualizar</button>
+          <button type="button" class="btn-neon" style="margin-left:auto" onclick="exportLogs('csv')">Exportar CSV</button>
+        </div>
+        <div class="admin-tw">
+          <table>
+            <thead><tr><th>Data/Hora</th><th>Admin</th><th>Acção</th><th>Detalhe</th><th>IP</th></tr></thead>
+            <tbody id="logs-body"><tr><td colspan="5" style="text-align:center;color:var(--t3);padding:28px">A carregar logs...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ MODAL DETALHE PEDIDO (ADMIN) ════ -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="modal-order-id">Pedido #—</div>
+        <div style="font-size:10px;color:var(--t3);margin-top:2px" id="modal-order-date">—</div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row"><span class="modal-lbl">Cliente</span><span class="modal-val" id="md-nome">—</span></div>
+      <div class="modal-row"><span class="modal-lbl">Email</span><span class="modal-val" id="md-email">—</span></div>
+      <div class="modal-row"><span class="modal-lbl">Telefone</span><span class="modal-val" id="md-tel">—</span></div>
+      <div class="modal-row"><span class="modal-lbl">Valor AOA</span><span class="modal-val" id="md-kz">—</span></div>
+      <div class="modal-row"><span class="modal-lbl">Valor R$</span><span class="modal-val" id="md-usd">—</span></div>
+      <div class="modal-row"><span class="modal-lbl">Link FB Ads</span><span class="modal-val" id="md-fb" style="word-break:break-all">—</span></div>
+      <div class="modal-row"><span class="modal-lbl">Método</span><span class="modal-val" id="md-method">—</span></div>
+      <div class="modal-row"><span class="modal-lbl">Estado actual</span><span class="modal-val" id="md-status">—</span></div>
+      <div class="modal-proof" id="md-proof-wrap">
+        <div class="modal-lbl" style="margin-bottom:10px">Comprovativo</div>
+        <a id="md-proof-link" href="#" target="_blank" style="display:none">
+          <img id="md-proof-img" src="" alt="Comprovativo" style="width:100%;border-radius:12px;border:1px solid var(--b2);margin-top:4px;display:block">
+        </a>
+        <div id="md-proof-pdf" style="display:none">
+          <div style="background:var(--bg4);border:1px solid var(--b2);border-radius:12px;overflow:hidden;margin-top:4px">
+            <iframe id="md-proof-iframe" src="" style="width:100%;height:420px;border:none;display:block"></iframe>
+            <div style="padding:10px 14px;border-top:1px solid var(--b2);display:flex;align-items:center;justify-content:space-between">
+              <span style="font-size:11px;color:var(--t3)">Documento PDF</span>
+              <a id="md-proof-pdf-link" href="#" target="_blank" class="btn-neon" style="font-size:11px;padding:6px 14px;text-decoration:none">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Abrir PDF
+              </a>
+            </div>
+          </div>
+        </div>
+        <div id="md-proof-none" style="font-size:12px;color:var(--t3)">Sem comprovativo anexado.</div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--b3)">
+        <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Alterar estado</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <select class="status-select" id="modal-status-sel">
+            <option value="pendente">Pendente</option>
+            <option value="em_analise">Em análise</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="rejeitado">Rejeitado</option>
+          </select>
+          <button type="button" class="btn-neon" onclick="updateOrderStatus()">Guardar estado</button>
+        </div>
+        <textarea class="reject-reason" id="modal-reject-reason" placeholder="Motivo da rejeição (visível ao cliente)..." id="modal-reject"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// SUPABASE CONFIG
+// ⚠️  Substitui pelos teus dados do projecto Supabase
+// ═══════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://cbcgocoixptfyzaxttxh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNiY2dvY29peHB0Znl6YXh0dHhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2Njk1NTQsImV4cCI6MjA5ODI0NTU1NH0.BFG52ZPWPEwUPPyaHrM6gZYn8MKfu_wi_joJa5SAdZU';
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const TAXA = 280; // 1 BRL = 280 Kz
+let currentUser = null;
+let currentUserRole = 'cliente';
+let currentOrderId = null;
+let allAdminPedidos = [];
+let allClientPedidos = [];
+let realtimeChannel = null;
+
+// ══ TOAST ══
+function toast(msg, type='success'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.textContent=msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ══ AUTH UI ══
+function showAV(v){
+  document.querySelectorAll('.auth-view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('av-'+v).classList.add('on');
+  const f=document.getElementById('fog-ok');
+  if(f)f.style.display='none';
+}
+function tpw(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈'}
+function showErr(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',4000)}
+
+// ══ LOGIN ══
+async function doLogin(){
+  const em=document.getElementById('lin-em').value.trim();
+  const pw=document.getElementById('lin-pw').value;
+  if(!em||!pw){showErr('le','Preenche o email e a password.');return}
+  const btn=document.getElementById('btn-login');
+  btn.disabled=true;btn.textContent='A entrar...';
+  try{
+    const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(error)throw error;
+    await enterApp(data.user);
+  }catch(e){
+    showErr('le',e.message||'Erro ao iniciar sessão.');
+  }finally{
+    btn.disabled=false;btn.innerHTML='Entrar<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+  }
+}
+
+// ══ REGISTER ══
+async function doRegister(){
+  const n=document.getElementById('rn').value.trim();
+  const a=document.getElementById('ra').value.trim();
+  const em=document.getElementById('rem').value.trim();
+  const tel=document.getElementById('rtel').value.trim();
+  const pw=document.getElementById('rpw').value;
+  const pw2=document.getElementById('rpw2').value;
+  const t=document.getElementById('rterms').checked;
+  if(!n||!em||!pw){showErr('re','Preenche todos os campos obrigatórios.');return}
+  if(pw.length<8){showErr('re','A password deve ter mínimo 8 caracteres.');return}
+  if(pw!==pw2){showErr('re','As passwords não coincidem.');return}
+  if(!t){showErr('re','Aceita os Termos e Condições para continuar.');return}
+  const btn=document.getElementById('btn-register');
+  btn.disabled=true;btn.textContent='A criar conta...';
+  try{
+    const fullName=(n+' '+a).trim();
+    const refCode=localStorage.getItem('nexads_ref')||null;
+    const{data,error}=await sb.auth.signUp({
+      email:em,password:pw,
+      options:{data:{full_name:fullName,phone:tel,role:'cliente',ref_used:refCode}}
+    });
+    if(error)throw error;
+    toast('Conta criada! Podes iniciar sessão.');
+    showAV('login');
+  }catch(e){
+    showErr('re',e.message||'Erro ao criar conta.');
+  }finally{
+    btn.disabled=false;btn.innerHTML='Criar conta<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+  }
+}
+
+// ══ FORGOT ══
+async function doForgot(){
+  const em=document.getElementById('fem').value.trim();
+  if(!em)return;
+  await sb.auth.resetPasswordForEmail(em);
+  document.getElementById('fog-ok').style.display='block';
+  document.getElementById('fem').value='';
+}
+
+// ══ ENTER APP ══
+async function enterApp(user){
+  currentUser=user;
+  const meta=user.user_metadata||{};
+  const name=meta.full_name||user.email.split('@')[0];
+  const role=meta.role||'cliente';
+  currentUserRole=role;
+
+  if(role==='admin'||role==='atendente'){
+    enterAdminApp(name,user.email,role);
+  }else{
+    enterClientApp(name,user.email);
+  }
+}
+
+function enterClientApp(name,email){
+  const init=name.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'U';
+  document.getElementById('sb-av').textContent=init;
+  document.getElementById('tb-av').textContent=init;
+  document.getElementById('sb-nm').textContent=name;
+  document.getElementById('tb-nm').textContent=name;
+  document.getElementById('tb-em').textContent=email;
+  document.getElementById('dash-name').textContent=name.split(' ')[0]+'.';
+  document.getElementById('f-nome').value=name;
+  document.getElementById('f-email').value=email;
+  document.getElementById('auth').classList.remove('on');
+  document.getElementById('admin-app').classList.remove('on');
+  document.getElementById('app').classList.add('on');
+  // Carregar foto de perfil se existir
+  const fotoUrl = currentUser?.user_metadata?.foto_url;
+  if(fotoUrl){
+    ['sb-av','tb-av'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(!el)return;
+      el.textContent='';
+      el.style.padding='0';
+      el.style.overflow='hidden';
+      el.style.position='relative';
+      const img=document.createElement('img');
+      img.className='avatar-foto';
+      img.src=fotoUrl;
+      img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+      el.appendChild(img);
+    });
+  }
+  loadClientPedidos();
+  loadConvites();
+  loadFotoPerfil();
+  checkRefOnRegister();
+  subscribeClientUpdates();
+}
+
+function enterAdminApp(name,email,role){
+  const init=name.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'A';
+  document.getElementById('admin-av').textContent=init;
+  document.getElementById('admin-nm').textContent=name;
+  document.getElementById('admin-role').textContent=role==='admin'?'Administrador':'Atendente';
+  document.getElementById('auth').classList.remove('on');
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('admin-app').classList.add('on');
+  loadAdminPedidos();
+  loadAdminHistorico();
+  subscribeAdminUpdates();
+}
+
+async function doLogout(){
+  if(realtimeChannel)sb.removeChannel(realtimeChannel);
+  await sb.auth.signOut();
+  currentUser=null;
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('admin-app').classList.remove('on');
+  document.getElementById('auth').classList.add('on');
+  showAV('login');
+}
+
+// ══ NAV ══
+function sp(id,el){
+  document.querySelectorAll('#app .page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  document.querySelectorAll('#app .ni').forEach(n=>n.classList.remove('on'));
+  if(el)el.classList.add('on');
+}
+function adminSp(id,el){
+  document.querySelectorAll('#admin-app .page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('admin-page-'+id).classList.add('on');
+  document.querySelectorAll('#admin-app .ni').forEach(n=>n.classList.remove('on'));
+  if(el)el.classList.add('on');
+}
+
+// ══ MOBILE SIDEBAR ══
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sb-overlay').classList.toggle('on')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-overlay').classList.remove('on')}
+function toggleAdminSidebar(){document.getElementById('admin-sidebar').classList.toggle('open');document.getElementById('admin-sb-overlay').classList.toggle('on')}
+function closeAdminSidebar(){document.getElementById('admin-sidebar').classList.remove('open');document.getElementById('admin-sb-overlay').classList.remove('on')}
+
+// ══ CALCULADORA ══
+
+
+// ── WIZARD: navegação entre etapas ──
+let etapaActual = 1;
+let qrFileSelected = null;
+let optSelected = 'qr';
+
+function calcFromKz(){
+  const kz=parseFloat(document.getElementById('f-kz').value)||0;
+  const usd=kz/TAXA;
+  const usdResult=document.getElementById('f-usd-result');
+  if(usdResult)usdResult.innerHTML=kz>0?'R$ '+usd.toFixed(2)+' <span class="cg-kz-sym">BRL</span>':'R$ 0 <span class="cg-kz-sym">BRL</span>';
+  const kzFmt=kz>0?kz.toLocaleString('pt-AO')+' Kz':'0 Kz';
+  const usdFmt=kz>0?'R$ '+usd.toFixed(2):'R$ 0,00';
+  if(document.getElementById('res-kz2'))document.getElementById('res-kz2').textContent=kzFmt;
+  if(document.getElementById('res-usd2'))document.getElementById('res-usd2').textContent=usdFmt;
+  if(document.getElementById('res-total2'))document.getElementById('res-total2').textContent=kzFmt;
+  if(document.getElementById('mx-valor'))document.getElementById('mx-valor').textContent=kzFmt;
+  if(document.getElementById('ref-valor'))document.getElementById('ref-valor').textContent=kzFmt;
+  if(document.getElementById('etapa3-kz'))document.getElementById('etapa3-kz').textContent=kzFmt;
+  if(document.getElementById('etapa3-r'))document.getElementById('etapa3-r').textContent=usdFmt;
+}
+
+function irEtapa(n){
+  const voltando = n < etapaActual;
+
+  // Validar apenas quando avança (não quando volta)
+  if(!voltando){
+    if(n===2){
+      const kz=parseFloat(document.getElementById('f-kz').value)||0;
+      if(kz<1680){toast('Valor mínimo: 1.680 Kz.','error');return}
+    }
+    if(n===3){
+      if(optSelected==='qr' && !qrFileSelected){toast('Selecciona o print do QR Code ou escolhe a opção de link.','error');return}
+      if(optSelected==='link' && !document.getElementById('f-fb-link').value.trim()){toast('Cola o link da conta de anúncios.','error');return}
+      // Actualizar resumo etapa 3
+      const kz=parseFloat(document.getElementById('f-kz').value)||0;
+      const usd=kz/TAXA;
+      if(document.getElementById('etapa3-kz'))document.getElementById('etapa3-kz').textContent=kz.toLocaleString('pt-AO')+' Kz';
+      if(document.getElementById('etapa3-r'))document.getElementById('etapa3-r').textContent='R$ '+usd.toFixed(2);
+      if(document.getElementById('mx-valor'))document.getElementById('mx-valor').textContent=kz.toLocaleString('pt-AO')+' Kz';
+      if(document.getElementById('ref-valor'))document.getElementById('ref-valor').textContent=kz.toLocaleString('pt-AO')+' Kz';
+    }
+  }
+
+  // Esconder etapa actual, mostrar nova
+  for(let i=1;i<=3;i++){
+    const el=document.getElementById('etapa-'+i);
+    if(el)el.style.display=i===n?'block':'none';
+    const ind=document.getElementById('step-ind-'+i);
+    if(ind){
+      ind.classList.remove('active','done');
+      if(i===n)ind.classList.add('active');
+      else if(i<n)ind.classList.add('done');
+    }
+    if(i<3){
+      const line=document.getElementById('step-line-'+i);
+      if(line){line.classList.toggle('done',i<n)}
+    }
+  }
+  etapaActual=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selectOpt(type){
+  optSelected=type;
+  const qrWrap=document.getElementById('opt-qr-wrap');
+  const linkWrap=document.getElementById('opt-link-wrap');
+  const qrRadio=document.getElementById('opt-qr-radio');
+  const linkRadio=document.getElementById('opt-link-radio');
+  const linkContent=document.getElementById('opt-link-content');
+  if(type==='qr'){
+    qrWrap.style.border='2px solid var(--g)';
+    qrWrap.style.background='rgba(15,143,103,.04)';
+    linkWrap.style.border='1px solid var(--b2)';
+    linkWrap.style.background='transparent';
+    qrRadio.innerHTML='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+    qrRadio.style.background='var(--g)';
+    qrRadio.style.borderColor='var(--g)';
+    linkRadio.innerHTML='';
+    linkRadio.style.background='transparent';
+    linkRadio.style.borderColor='var(--t3)';
+    linkContent.style.display='none';
+  }else{
+    linkWrap.style.border='2px solid var(--g)';
+    linkWrap.style.background='rgba(15,143,103,.04)';
+    qrWrap.style.border='1px solid var(--b2)';
+    qrWrap.style.background='transparent';
+    linkRadio.innerHTML='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+    linkRadio.style.background='var(--g)';
+    linkRadio.style.borderColor='var(--g)';
+    qrRadio.innerHTML='';
+    qrRadio.style.background='transparent';
+    qrRadio.style.borderColor='var(--t3)';
+    linkContent.style.display='block';
+  }
+}
+
+function onQrSelect(input){
+  qrFileSelected=input.files[0]||null;
+  if(qrFileSelected){
+    document.getElementById('qr-upload-label').textContent='✅ '+qrFileSelected.name;
+  }
+}
+
+function onFileSelect(input){
+  selectedFile=input.files[0]||null;
+  if(selectedFile){
+    document.getElementById('upload-label').textContent='✅ '+selectedFile.name;
+    document.getElementById('upload-sub').textContent='Clique para substituir';
+  }
+}
+
+// ══ PAYMENT METHOD ══
+let currentPM='multicaixa';
+function setPM(type){
+  currentPM=type;
+  document.querySelectorAll('.pm-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pm-content').forEach(c=>c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('pm-'+type).classList.add('active');
+}
+
+// ══ FILE UPLOAD ══
+let selectedFile=null;
+function onFileSelect(input){
+  selectedFile=input.files[0]||null;
+  if(selectedFile){
+    document.getElementById('upload-label').textContent='✅ '+selectedFile.name;
+    document.getElementById('upload-sub').textContent='Clique para substituir';
+  }
+}
+
+// ══ FAQ ══
+function tFaq(card){const b=card.querySelector('.faq-b'),ic=card.querySelector('.faq-ic');const open=b.style.display==='block';b.style.display=open?'none':'block';ic.style.transform=open?'':'rotate(180deg)'}
+
+// ══ ENVIAR PEDIDO (CLIENTE) ══
+async function enviarPedido(e){
+  if(e) e.preventDefault();
+
+  const nome = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || '';
+  const email = currentUser?.email || '';
+  const tel = currentUser?.user_metadata?.phone || '';
+  const kz = parseFloat(document.getElementById('f-kz').value) || 0;
+  const fbLink = optSelected === 'link' ? (document.getElementById('f-fb-link')?.value?.trim() || '') : '';
+
+  if(kz < 1680){ toast('Valor mínimo: 1.680 Kz.', 'error'); return; }
+  if(optSelected === 'qr' && !qrFileSelected){ toast('Selecciona o print do QR Code.', 'error'); return; }
+  if(optSelected === 'link' && !fbLink){ toast('Cola o link da conta de anúncios.', 'error'); return; }
+  if(!selectedFile){ toast('Anexa o comprovativo de pagamento.', 'error'); return; }
+
+  const btn = document.getElementById('btn-submit-pedido');
+  btn.disabled = true;
+  btn.textContent = 'A enviar...';
+
+  try{
+    // Upload comprovativo
+    const ext = selectedFile.name.split('.').pop();
+    const fileName = `${Date.now()}_${currentUser.id}.${ext}`;
+    const upResult = await sb.storage.from('comprovativos').upload(fileName, selectedFile, { contentType: selectedFile.type });
+    if(upResult.error) throw new Error('Erro ao enviar ficheiro: ' + upResult.error.message);
+    const publicUrl = sb.storage.from('comprovativos').getPublicUrl(fileName).data.publicUrl;
+
+    // Upload QR (opcional - não bloqueia se falhar)
+    let qrUrl = null;
+    if(qrFileSelected){
+      try{
+        const qrExt = qrFileSelected.name.split('.').pop();
+        const qrFileName = `qr_${Date.now()}_${currentUser.id}.${qrExt}`;
+        const qrResult = await sb.storage.from('comprovativos').upload(qrFileName, qrFileSelected, { contentType: qrFileSelected.type });
+        if(!qrResult.error){
+          qrUrl = sb.storage.from('comprovativos').getPublicUrl(qrFileName).data.publicUrl;
+        }
+      }catch(_){}
+    }
+
+    // Gravar pedido
+    const usd = kz / TAXA;
+    const insertResult = await sb.from('pedidos').insert([{
+      user_id: currentUser.id,
+      nome, email, telefone: tel,
+      valor_kz: kz,
+      valor_usd: parseFloat(usd.toFixed(2)),
+      fb_link: fbLink || qrUrl || 'via QR Code',
+      metodo_pagamento: currentPM || 'multicaixa',
+      comprovativo_url: publicUrl,
+      status: 'pendente'
+    }]);
+
+    // Verificar erro do insert
+    if(insertResult.error) throw new Error(insertResult.error.message);
+
+    // ✅ SUCESSO TOTAL
+    // Mostrar mensagem de sucesso
+    toast('✅ Pedido enviado com sucesso! Estamos a verificar o seu pagamento. O saldo será processado em alguns minutos.', 'success');
+
+    // Reset silencioso do formulário
+    try{ document.getElementById('f-kz').value = ''; }catch(_){}
+    try{ document.getElementById('f-fb-link').value = ''; }catch(_){}
+    try{ document.getElementById('f-obs').value = ''; }catch(_){}
+    try{ document.getElementById('f-comp').value = ''; }catch(_){}
+    try{ document.getElementById('f-qr').value = ''; }catch(_){}
+    selectedFile = null;
+    qrFileSelected = null;
+    try{ document.getElementById('upload-label').textContent = 'Clique para anexar o comprovativo'; }catch(_){}
+    try{ document.getElementById('upload-sub').textContent = 'PDF · JPG · PNG · máx. 10MB'; }catch(_){}
+    try{ document.getElementById('qr-upload-label').textContent = '📎 Selecionar imagem do QR Code'; }catch(_){}
+
+    // Voltar à etapa 1 e navegar para estado dos pedidos
+    irEtapa(1);
+    setTimeout(()=>{
+      try{ calcFromKz(); }catch(_){}
+      sp('estado', document.querySelectorAll('#app .ni')[3]);
+      loadClientPedidos();
+    }, 300);
+
+  }catch(err){
+    // Só mostra erro real
+    const msg = err.message || 'Erro desconhecido';
+    toast('Erro: ' + msg, 'error');
+    console.error('enviarPedido error:', err);
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> CONFIRMAR E ENVIAR PEDIDO';
+  }
+}
+
+// ══ LOAD CLIENT PEDIDOS ══
+async function loadClientPedidos(){
+  if(!currentUser)return;
+  const{data,error}=await sb.from('pedidos').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+  if(error)return;
+  allClientPedidos=data||[];
+  renderClientDash();
+  renderHistorico();
+  renderEstado();
+  checkApprovedNotif();
+}
+
+function renderClientDash(){
+  const body=document.getElementById('dash-table-body');
+  const total=allClientPedidos.reduce((s,p)=>s+(p.status==='aprovado'?p.valor_usd:0),0);
+  const totalKz=allClientPedidos.reduce((s,p)=>s+(p.status==='aprovado'?Number(p.valor_kz):0),0);
+  const pending=allClientPedidos.filter(p=>['pendente','em_analise'].includes(p.status)).length;
+  const approved=allClientPedidos.filter(p=>p.status==='aprovado').length;
+  document.getElementById('dash-total').textContent='R$ '+total.toFixed(2);
+  document.getElementById('dash-total-kz').textContent=totalKz.toLocaleString('pt-AO')+' Kz';
+  document.getElementById('dash-count').textContent=allClientPedidos.length;
+  document.getElementById('dash-pending').textContent=pending;
+  document.getElementById('dash-approved').textContent=approved;
+  const recent=allClientPedidos.slice(0,5);
+  if(!recent.length){body.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--t3);padding:28px">Ainda não fizeste nenhum pedido. <span style="color:var(--g);cursor:pointer" onclick="sp(\'carregar\',null)">Começa agora →</span></td></tr>';return}
+  body.innerHTML=recent.map(p=>`<tr>
+    <td><span style="font-family:monospace;font-size:11px;color:var(--g);font-weight:700">#NX-${String(p.id).padStart(4,'0')}</span></td>
+    <td style="color:var(--t2)">${fmtDate(p.created_at)}</td>
+    <td style="font-weight:700">${Number(p.valor_kz).toLocaleString('pt-AO')} Kz</td>
+    <td style="color:var(--g);font-weight:700">$${Number(p.valor_usd).toFixed(2)}</td>
+    <td>${statusBadge(p.status)}</td>
+  </tr>`).join('');
+}
+
+function renderHistorico(filter='',statusFilter=''){
+  const body=document.getElementById('historico-body');
+  let data=allClientPedidos;
+  if(filter)data=data.filter(p=>p.nome.toLowerCase().includes(filter)||String(p.id).includes(filter));
+  if(statusFilter)data=data.filter(p=>p.status===statusFilter);
+  document.getElementById('hist-count').textContent=data.length+' registos';
+  if(!data.length){body.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--t3);padding:28px">Sem pedidos.</td></tr>';return}
+  body.innerHTML=data.map(p=>`<tr>
+    <td><span style="font-family:monospace;font-size:11px;color:var(--g);font-weight:700">#NX-${String(p.id).padStart(4,'0')}</span></td>
+    <td style="color:var(--t2)">${fmtDate(p.created_at)}</td>
+    <td style="font-weight:700">${Number(p.valor_kz).toLocaleString('pt-AO')} Kz</td>
+    <td style="color:var(--g);font-weight:700">$${Number(p.valor_usd).toFixed(2)}</td>
+    <td style="color:var(--t3)">${fmtMetodo(p.metodo_pagamento)}</td>
+    <td>${statusBadge(p.status)}</td>
+  </tr>`).join('');
+}
+
+function filterHistorico(v){renderHistorico(v.toLowerCase())}
+function filterHistoricoStatus(v){renderHistorico('',v)}
+
+function renderEstado(){
+  const list=document.getElementById('estado-list');
+  const active=allClientPedidos.filter(p=>p.status!=='aprovado'&&p.status!=='rejeitado').concat(allClientPedidos.filter(p=>p.status==='aprovado'||p.status==='rejeitado').slice(0,3));
+  if(!active.length){list.innerHTML='<p style="color:var(--t3);font-size:13px">Sem pedidos activos.</p>';return}
+  list.innerHTML=allClientPedidos.slice(0,6).map((p,i)=>`
+  <div class="oc">
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:3px">
+        <span style="font-family:monospace;font-size:12px;color:var(--g);font-weight:800">#NX-${String(p.id).padStart(4,'0')}</span>
+        ${statusBadge(p.status)}
+      </div>
+      <div style="font-size:11px;color:var(--t2)">${Number(p.valor_kz).toLocaleString('pt-AO')} Kz · $${Number(p.valor_usd).toFixed(2)} · ${fmtDate(p.created_at)}</div>
+      ${p.status==='rejeitado'&&p.motivo_rejeicao?`<div style="margin-top:6px;font-size:11px;color:#ff6666;background:rgba(255,55,55,.06);border:1px solid rgba(255,55,55,.15);border-radius:6px;padding:7px 10px">❌ Motivo: ${p.motivo_rejeicao}</div>`:''}
+    </div>
+    <button type="button" class="btn-ghost xs" onclick="toggleS('estado-${i}')">Ver progresso</button>
+  </div>
+  <div id="estado-${i}" style="display:none;background:var(--card);border:1px solid var(--b3);border-top:none;border-radius:0 0 var(--r) var(--r);padding:6px 18px 16px;margin-bottom:10px">
+    <div class="osteps">${buildSteps(p)}</div>
+  </div>`).join('');
+}
+
+function buildSteps(p){
+  const steps=[
+    {label:'Pedido recebido',done:true},
+    {label:'Comprovativo recebido',done:['em_analise','aprovado'].includes(p.status)},
+    {label:'Em análise',cur:p.status==='em_analise',done:['aprovado'].includes(p.status)},
+    {label:'Aprovado / Saldo carregado',cur:false,done:p.status==='aprovado'},
+  ];
+  if(p.status==='rejeitado')steps.push({label:'Rejeitado',done:true,red:true});
+  return steps.map(s=>`<div class="si ${s.done?'done':''} ${s.cur?'cur':''}"><div><div class="slb" ${s.red?'style="color:#ff6666"':''}>${s.label}</div></div></div>`).join('');
+}
+
+function toggleS(id){const e=document.getElementById(id);e.style.display=e.style.display==='none'?'block':'none'}
+
+function checkApprovedNotif(){
+  const newApproved=allClientPedidos.filter(p=>p.status==='aprovado');
+  const banner=document.getElementById('client-notif');
+  if(newApproved.length>0){
+    banner.classList.add('on');
+    document.getElementById('client-notif-msg').textContent=`Pagamento confirmado. O saldo de R$ ${Number(newApproved[0].valor_usd).toFixed(2)} já foi carregado na sua conta de anúncios.`;
+  }else{banner.classList.remove('on')}
+}
+
+// ══ REALTIME CLIENT ══
+function subscribeClientUpdates(){
+  if(!currentUser)return;
+  realtimeChannel=sb.channel('client-pedidos-'+currentUser.id)
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'pedidos',filter:'user_id=eq.'+currentUser.id},payload=>{
+      loadClientPedidos();
+      const s=payload.new.status;
+      if(s==='aprovado')toast('🎉 Pedido aprovado! O saldo foi carregado.');
+      if(s==='rejeitado')toast('❌ Pedido rejeitado. Verifica o motivo em "Estado dos pedidos".','error');
+    }).subscribe();
+}
+
+// ══ ADMIN: LOAD PEDIDOS ══
+async function loadAdminPedidos(){
+  const{data,error}=await sb.from('pedidos').select('*').order('created_at',{ascending:false});
+  if(error){toast('Erro ao carregar pedidos','error');return}
+  allAdminPedidos=data||[];
+  renderAdminTable(allAdminPedidos);
+  updateAdminStats(allAdminPedidos);
+}
+
+function renderAdminTable(data){
+  const body=document.getElementById('admin-table-body');
+  const cnt=document.getElementById('admin-count');
+  cnt.textContent=data.length+' pedidos';
+  const pending=data.filter(p=>p.status==='pendente').length;
+  const badge=document.getElementById('admin-badge-count');
+  badge.textContent=pending;
+  badge.style.display=pending>0?'flex':'none';
+  if(!data.length){body.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--t3);padding:28px">Nenhum pedido encontrado.</td></tr>';return}
+  body.innerHTML=data.map(p=>`<tr>
+    <td><span style="font-family:monospace;font-size:11px;color:var(--g);font-weight:700">#NX-${String(p.id).padStart(4,'0')}</span></td>
+    <td style="font-weight:600">${p.nome}</td>
+    <td style="color:var(--t3)">${p.email}</td>
+    <td style="color:var(--t3)">${p.telefone||'—'}</td>
+    <td style="font-weight:700">${Number(p.valor_kz).toLocaleString('pt-AO')} Kz</td>
+    <td style="color:var(--g);font-weight:700">$${Number(p.valor_usd).toFixed(2)}</td>
+    <td style="color:var(--t3);font-size:11px">${fmtMetodo(p.metodo_pagamento)}</td>
+    <td style="color:var(--t3);font-size:11px">${fmtDate(p.created_at)}</td>
+    <td>${statusBadge(p.status)}</td>
+    <td><button type="button" class="btn-ghost xs" onclick="openOrderModal(${p.id})">Ver</button></td>
+  </tr>`).join('');
+}
+
+function updateAdminStats(data){
+  const LUCRO_POR_REAL = 13; // 13 Kz de lucro por cada R$1
+  const hoje = new Date().toISOString().slice(0,10);
+
+  // Todos os tempos
+  const total = data.length;
+  const pending = data.filter(p=>['pendente','em_analise'].includes(p.status)).length;
+  const approved = data.filter(p=>p.status==='aprovado').length;
+
+  // Hoje
+  const pedidosHoje = data.filter(p=>p.created_at && p.created_at.slice(0,10)===hoje);
+  const aprovadosHoje = pedidosHoje.filter(p=>p.status==='aprovado');
+
+  const faturadoHojeKz = aprovadosHoje.reduce((s,p)=>s+Number(p.valor_kz),0);
+  const faturadoHojeR = aprovadosHoje.reduce((s,p)=>s+Number(p.valor_usd),0);
+  const lucroHoje = faturadoHojeR * LUCRO_POR_REAL;
+  const saldoMeta = aprovadosHoje.reduce((s,p)=>s+Number(p.valor_usd),0);
+
+  // Clientes únicos (user_ids únicos)
+  const clientesActivos = new Set(data.map(p=>p.user_id)).size;
+
+  // Actualizar cards linha 1
+  document.getElementById('astat-faturado-hoje').textContent = faturadoHojeKz.toLocaleString('pt-AO')+' Kz';
+  document.getElementById('astat-faturado-hoje-r').textContent = 'R$ '+faturadoHojeR.toFixed(2);
+  document.getElementById('astat-pedidos-hoje').textContent = pedidosHoje.length;
+  document.getElementById('astat-lucro-hoje').textContent = lucroHoje.toLocaleString('pt-AO')+' Kz';
+  document.getElementById('astat-meta').textContent = 'R$ '+saldoMeta.toFixed(2);
+
+  // Actualizar cards linha 2
+  document.getElementById('astat-total').textContent = total;
+  document.getElementById('astat-pending').textContent = pending;
+  document.getElementById('astat-approved').textContent = approved;
+  document.getElementById('astat-clientes').textContent = clientesActivos;
+}
+
+function adminSearch(v){
+  const q=v.toLowerCase();
+  const filtered=allAdminPedidos.filter(p=>p.nome.toLowerCase().includes(q)||p.email.toLowerCase().includes(q)||String(p.id).includes(q)||p.telefone?.includes(q));
+  renderAdminTable(filtered);
+}
+function adminFilterStatus(v){
+  const filtered=v?allAdminPedidos.filter(p=>p.status===v):allAdminPedidos;
+  renderAdminTable(filtered);
+}
+
+// ══ SOM DE NOTIFICAÇÃO ══
+function playNotifSound(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const playBeep=(freq,start,dur)=>{
+      const osc=ctx.createOscillator();
+      const gain=ctx.createGain();
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.frequency.value=freq;osc.type='sine';
+      gain.gain.setValueAtTime(0,ctx.currentTime+start);
+      gain.gain.linearRampToValueAtTime(.3,ctx.currentTime+start+.02);
+      gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+start+dur);
+      osc.start(ctx.currentTime+start);
+      osc.stop(ctx.currentTime+start+dur);
+    };
+    playBeep(880,0,.15);
+    playBeep(1100,.15,.2);
+  }catch(e){console.log('Audio not available')}
+}
+
+// ══ EMAIL NOTIFICATIONS (via Supabase Edge Function) ══
+async function sendEmailNotification(type, pedido){
+  try{
+    await sb.functions.invoke('send-notification', {
+      body: { type, pedido }
+    });
+  }catch(e){
+    console.log('Email notification failed (configure Edge Function):', e.message);
+  }
+}
+
+// ══ REALTIME ADMIN ══
+function subscribeAdminUpdates(){
+  realtimeChannel=sb.channel('admin-pedidos')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos'},(payload)=>{
+      loadAdminPedidos();
+      toast('📩 Novo pedido recebido!');
+      playNotifSound();
+      sendEmailNotification('novo_pedido', payload.new);
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'pedidos'},()=>{
+      loadAdminPedidos();
+    }).subscribe();
+}
+
+// ══ ORDER MODAL ══
+function openOrderModal(id){
+  currentOrderId=id;
+  const p=allAdminPedidos.find(x=>x.id===id);
+  if(!p)return;
+  document.getElementById('modal-order-id').textContent='Pedido #NX-'+String(p.id).padStart(4,'0');
+  document.getElementById('modal-order-date').textContent=fmtDateFull(p.created_at);
+  document.getElementById('md-nome').textContent=p.nome;
+  document.getElementById('md-email').textContent=p.email;
+  document.getElementById('md-tel').textContent=p.telefone||'—';
+  document.getElementById('md-kz').textContent=Number(p.valor_kz).toLocaleString('pt-AO')+' Kz';
+  document.getElementById('md-usd').textContent='R$ '+Number(p.valor_usd).toFixed(2);
+  document.getElementById('md-fb').innerHTML=p.fb_link?`<a href="${p.fb_link}" target="_blank" style="color:var(--g)">${p.fb_link}</a>`:'—';
+  document.getElementById('md-method').textContent=fmtMetodo(p.metodo_pagamento);
+  document.getElementById('md-status').innerHTML=statusBadge(p.status);
+  document.getElementById('modal-status-sel').value=p.status;
+
+  // Comprovativo
+  const img=document.getElementById('md-proof-img');
+  const pdf=document.getElementById('md-proof-pdf');
+  const none=document.getElementById('md-proof-none');
+  const link=document.getElementById('md-proof-link');
+  // Reset all
+  if(link)link.style.display='none';
+  pdf.style.display='none';
+  none.style.display='none';
+  const iframe=document.getElementById('md-proof-iframe');
+  if(iframe)iframe.src='';
+  if(p.comprovativo_url){
+    const url=p.comprovativo_url;
+    const isPdf=url.match(/\.pdf$/i)||url.includes('.pdf');
+    if(isPdf){
+      pdf.style.display='block';
+      document.getElementById('md-proof-iframe').src=url;
+      document.getElementById('md-proof-pdf-link').href=url;
+    }else{
+      link.style.display='block';
+      img.src=url;
+    }
+  }else{none.style.display='block'}
+
+  const rr=document.getElementById('modal-reject-reason');
+  rr.value=p.motivo_rejeicao||'';
+  rr.style.display=p.status==='rejeitado'?'block':'none';
+  document.getElementById('modal-status-sel').onchange=function(){
+    rr.style.display=this.value==='rejeitado'?'block':'none';
+  };
+  document.getElementById('order-modal').classList.add('on');
+}
+function closeModal(){document.getElementById('order-modal').classList.remove('on');currentOrderId=null}
+
+async function updateOrderStatus(){
+  if(!currentOrderId)return;
+  const status=document.getElementById('modal-status-sel').value;
+  const motivo=document.getElementById('modal-reject-reason').value.trim();
+  const pedidoAntes=allAdminPedidos.find(p=>p.id===currentOrderId);
+  const{data,error}=await sb.from('pedidos').update({
+    status,
+    motivo_rejeicao:status==='rejeitado'?motivo:null,
+    tratado_por:currentUser.id,
+    tratado_por_nome:currentUser.user_metadata?.full_name||currentUser.email,
+    tratado_em:new Date().toISOString()
+  }).eq('id',currentOrderId).select().single();
+  if(error){toast('Erro ao actualizar estado','error');return}
+  toast('Estado actualizado com sucesso!');
+  if(status==='aprovado'||status==='rejeitado'){
+    sendEmailNotification(status==='aprovado'?'pedido_aprovado':'pedido_rejeitado', {...pedidoAntes,...data,motivo_rejeicao:motivo});
+  }
+  if(status==='aprovado' && Number(data.valor_kz) >= 10000){
+    await processarBonusConvite(data.user_id, Number(data.valor_kz));
+  }
+  closeModal();
+  loadAdminPedidos();
+  loadAdminHistorico();
+}
+
+// ══ ADMIN: HISTÓRICO PESSOAL ══
+let allAdminHistorico = [];
+
+async function loadAdminHistorico(){
+  if(!currentUser) return;
+  const{data,error}=await sb.from('pedidos').select('*').eq('tratado_por', currentUser.id).order('tratado_em',{ascending:false});
+  if(error) return;
+  allAdminHistorico = data || [];
+  renderAdminHistorico(allAdminHistorico);
+}
+
+function renderAdminHistorico(data){
+  const body = document.getElementById('admin-historico-body');
+  const cnt = document.getElementById('admin-hist-count');
+  if(!body) return;
+  cnt.textContent = data.length + ' pedidos';
+  if(!data.length){
+    body.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:28px">Ainda não trataste nenhum pedido.</td></tr>';
+    return;
+  }
+  body.innerHTML=data.map(p=>`<tr>
+    <td><span style="font-family:monospace;font-size:11px;color:var(--g);font-weight:700">#NX-${String(p.id).padStart(4,'0')}</span></td>
+    <td style="font-weight:600;color:var(--t1)">${p.nome}</td>
+    <td style="color:var(--t3)">${p.email}</td>
+    <td style="font-weight:700;color:var(--t1)">${Number(p.valor_kz).toLocaleString('pt-AO')} Kz</td>
+    <td style="color:var(--g);font-weight:700">R$ ${Number(p.valor_usd).toFixed(2)}</td>
+    <td style="color:var(--t3);font-size:11px">${fmtDate(p.tratado_em||p.created_at)}</td>
+    <td>${statusBadge(p.status)}</td>
+    <td><button type="button" class="btn-ghost xs" onclick="openOrderModal(${p.id})">Ver</button></td>
+  </tr>`).join('');
+}
+
+function adminHistoricoSearch(v){
+  const q=v.toLowerCase();
+  renderAdminHistorico(allAdminHistorico.filter(p=>p.nome.toLowerCase().includes(q)||p.email.toLowerCase().includes(q)||String(p.id).includes(q)));
+}
+function adminHistoricoFilterStatus(v){
+  renderAdminHistorico(v?allAdminHistorico.filter(p=>p.status===v):allAdminHistorico);
+}
+
+async function processarBonusConvite(userId, valorKz){
+  try{
+    const {data: referido} = await sb.from('referidos').select('*').eq('referido_id', userId).eq('bonus_pago', false).maybeSingle();
+    if(!referido) return;
+    await sb.from('referidos').update({
+      bonus_pago: true,
+      valor_carregado: valorKz
+    }).eq('id', referido.id);
+    toast('🎁 Bónus de convite activado para o convidante!');
+  }catch(e){
+    console.log('Erro ao processar bónus de convite:', e.message);
+  }
+}
+
+// ══ FOTO DE PERFIL ══
+async function loadFotoPerfil(){
+  if(!currentUser) return;
+  const meta = currentUser.user_metadata || {};
+  const nome = meta.full_name || currentUser.email.split('@')[0];
+  const email = currentUser.email;
+  const tel = meta.phone || '—';
+  const desde = fmtDate(currentUser.created_at);
+
+  // Preencher info
+  document.getElementById('info-nome').textContent = nome;
+  document.getElementById('info-email').textContent = email;
+  document.getElementById('info-tel').textContent = tel;
+  document.getElementById('info-desde').textContent = desde;
+  document.getElementById('p-nm').textContent = nome;
+  document.getElementById('p-em').textContent = email;
+
+  // Carregar foto se existir
+  const fotoUrl = meta.foto_url || null;
+  if(fotoUrl){
+    mostrarFoto(fotoUrl);
+  } else {
+    const init = nome.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'U';
+    document.getElementById('p-av-init').textContent = init;
+    document.getElementById('p-av-img').style.display = 'none';
+    document.getElementById('p-av-init').style.display = 'block';
+  }
+}
+
+function mostrarFoto(url){
+  const img = document.getElementById('p-av-img');
+  const init = document.getElementById('p-av-init');
+  img.src = url;
+  img.style.display = 'block';
+  init.style.display = 'none';
+  document.getElementById('btn-remover-foto').style.display = 'flex';
+  // Actualizar também sidebar e topbar
+  updateAvatarUI(url);
+}
+
+function updateAvatarUI(url){
+  // Substitui iniciais por foto em todo o site
+  ['sb-av','tb-av','p-av-wrap'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(id === 'p-av-wrap') return; // já tratado
+    // Verifica se já tem img
+    let img = el.querySelector('img.avatar-foto');
+    if(!img){
+      img = document.createElement('img');
+      img.className = 'avatar-foto';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;position:absolute;inset:0';
+      el.style.position = 'relative';
+      el.appendChild(img);
+    }
+    img.src = url;
+  });
+}
+
+async function uploadFotoPerfil(input){
+  const file = input.files[0];
+  if(!file) return;
+
+  // Validar tamanho (2MB)
+  if(file.size > 2 * 1024 * 1024){
+    toast('Foto demasiado grande. Máximo 2MB.', 'error');
+    return;
+  }
+
+  // Mostrar progresso
+  const progress = document.getElementById('foto-progress');
+  const bar = document.getElementById('foto-progress-bar');
+  const txt = document.getElementById('foto-progress-txt');
+  progress.style.display = 'block';
+  bar.style.width = '30%';
+  txt.textContent = 'A enviar foto...';
+
+  try{
+    // Upload para Supabase Storage
+    const ext = file.name.split('.').pop();
+    const fileName = `perfis/${currentUser.id}.${ext}`;
+    const { error: upErr } = await sb.storage.from('comprovativos').upload(fileName, file, {
+      contentType: file.type,
+      upsert: true
+    });
+    if(upErr) throw upErr;
+
+    bar.style.width = '70%';
+    txt.textContent = 'A guardar...';
+
+    // Obter URL pública
+    const { data: { publicUrl } } = sb.storage.from('comprovativos').getPublicUrl(fileName);
+
+    // Guardar URL nos metadados do utilizador
+    const { error: updErr } = await sb.auth.updateUser({
+      data: { ...currentUser.user_metadata, foto_url: publicUrl }
+    });
+    if(updErr) throw updErr;
+
+    bar.style.width = '100%';
+    txt.textContent = 'Foto actualizada!';
+
+    // Actualizar UI
+    mostrarFoto(publicUrl);
+    currentUser.user_metadata.foto_url = publicUrl;
+
+    setTimeout(() => { progress.style.display = 'none'; bar.style.width = '0%'; }, 2000);
+    toast('✅ Foto de perfil actualizada!');
+
+  } catch(e){
+    progress.style.display = 'none';
+    toast('Erro ao enviar foto: ' + e.message, 'error');
+  }
+  // Reset input
+  input.value = '';
+}
+
+async function removerFoto(){
+  if(!confirm('Tens a certeza que queres remover a foto de perfil?')) return;
+  try{
+    await sb.auth.updateUser({
+      data: { ...currentUser.user_metadata, foto_url: null }
+    });
+    currentUser.user_metadata.foto_url = null;
+    // Reset avatar
+    const nome = currentUser.user_metadata?.full_name || currentUser.email;
+    const init = nome.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'U';
+    document.getElementById('p-av-init').textContent = init;
+    document.getElementById('p-av-init').style.display = 'block';
+    document.getElementById('p-av-img').style.display = 'none';
+    document.getElementById('btn-remover-foto').style.display = 'none';
+    // Remove foto do sidebar/topbar
+    ['sb-av','tb-av'].forEach(id => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      const img = el.querySelector('img.avatar-foto');
+      if(img) img.remove();
+    });
+    toast('Foto removida com sucesso!');
+  } catch(e){
+    toast('Erro ao remover foto: ' + e.message, 'error');
+  }
+}
+
+// ══ CHANGE PASSWORD ══
+async function changePassword(){
+  const pw=document.getElementById('pw-new').value;
+  if(!pw||pw.length<8){toast('Password deve ter mínimo 8 caracteres','error');return}
+  const{error}=await sb.auth.updateUser({password:pw});
+  if(error){toast('Erro: '+error.message,'error');return}
+  toast('Password alterada com sucesso!');
+  document.getElementById('pw-new').value='';
+}
+
+// ══ HELPERS ══
+function statusBadge(s){
+  const map={pendente:'b-y Pendente',em_analise:'b-o Em análise',aprovado:'b-g Aprovado',rejeitado:'b-r Rejeitado'};
+  const[cls,lbl]=(map[s]||'b-b '+s).split(' ');
+  return`<span class="badge ${cls}"><span class="bd"></span>${lbl||s}</span>`;
+}
+function fmtDate(d){if(!d)return'—';const dt=new Date(d);return dt.toLocaleDateString('pt-AO',{day:'2-digit',month:'short',year:'numeric'})}
+function fmtDateFull(d){if(!d)return'—';const dt=new Date(d);return dt.toLocaleString('pt-AO')}
+function fmtMetodo(m){return m==='multicaixa'?'Multicaixa Express':m==='referencia'?'Pag. Referência':m||'—'}
+
+// ══ CONVITES ══
+let myRefCode = null;
+
+async function loadConvites(){
+  if(!currentUser) return;
+  // Get or create referral code
+  const {data: profile} = await sb.from('perfis').select('ref_code,pontos').eq('user_id', currentUser.id).single();
+  if(profile && profile.ref_code){
+    myRefCode = profile.ref_code;
+  } else {
+    // Create ref code
+    myRefCode = currentUser.id.split('-')[0].toUpperCase();
+    await sb.from('perfis').upsert({user_id: currentUser.id, ref_code: myRefCode, pontos: 0});
+  }
+  const siteUrl = window.location.href.split('?')[0].split('#')[0];
+  const convLink = siteUrl + '?ref=' + myRefCode;
+  document.getElementById('conv-link-display').textContent = convLink;
+
+  // Load referrals
+  const {data: refs} = await sb.from('referidos').select('*').eq('referente_id', currentUser.id).order('created_at', {ascending: false});
+  const list = refs || [];
+  const activados = list.filter(r => r.bonus_pago);
+  const totalGanho = activados.length * 1000;
+  document.getElementById('conv-total-convidados').textContent = list.length;
+  document.getElementById('conv-total-activados').textContent = activados.length;
+  document.getElementById('conv-total-ganho').textContent = totalGanho.toLocaleString('pt-AO') + ' Kz';
+  const badge = document.getElementById('conv-badge');
+  if(activados.length > 0){ badge.textContent = activados.length; badge.style.display='flex'; }
+
+  const body = document.getElementById('conv-table-body');
+  if(!list.length){ body.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--t3);padding:28px">Ainda não convidaste ninguém. Partilha o teu link!</td></tr>'; return; }
+  body.innerHTML = list.map(r => `<tr>
+    <td style="font-weight:600;color:var(--t1)">${r.nome_referido||'—'}</td>
+    <td style="color:var(--t2)">${fmtDate(r.created_at)}</td>
+    <td style="font-weight:700;color:var(--t1)">${r.valor_carregado ? Number(r.valor_carregado).toLocaleString('pt-AO')+' Kz' : '—'}</td>
+    <td>${r.bonus_pago ? '<span class="badge b-g"><span class="bd"></span>Activado</span>' : '<span class="badge b-y"><span class="bd"></span>Aguarda</span>'}</td>
+    <td style="font-weight:700;color:${r.bonus_pago?'var(--g)':'var(--t3)'}">${r.bonus_pago ? '+1.000 Kz' : '—'}</td>
+  </tr>`).join('');
+}
+
+function copyConviteLink(){
+  const link = document.getElementById('conv-link-display').textContent;
+  navigator.clipboard.writeText(link).then(()=>toast('Link copiado!')).catch(()=>{
+    const el = document.createElement('textarea');
+    el.value = link; document.body.appendChild(el); el.select();
+    document.execCommand('copy'); document.body.removeChild(el);
+    toast('Link copiado!');
+  });
+}
+
+function shareWhatsApp(){
+  const link = document.getElementById('conv-link-display').textContent;
+  const msg = encodeURIComponent('Olá! Usa o meu link para te registares na NexAds e carregar saldo para o Facebook Ads em Kwanzas. ' + link);
+  window.open('https://wa.me/?text=' + msg, '_blank');
+}
+
+async function checkRefOnRegister(){
+  if(!currentUser) return;
+  const urlParams = new URLSearchParams(window.location.search);
+  const ref = urlParams.get('ref') || currentUser.user_metadata?.ref_used || localStorage.getItem('nexads_ref');
+  if(!ref) return;
+  // Find referente
+  const {data: perfil} = await sb.from('perfis').select('user_id').eq('ref_code', ref).single();
+  if(!perfil || perfil.user_id === currentUser.id) return;
+  // Register referral (only if not already registered)
+  const {data: existing} = await sb.from('referidos').select('id').eq('referido_id', currentUser.id).maybeSingle();
+  if(!existing){
+    await sb.from('referidos').insert({
+      referente_id: perfil.user_id,
+      referido_id: currentUser.id,
+      nome_referido: currentUser.user_metadata?.full_name || currentUser.email,
+      bonus_pago: false,
+      valor_carregado: 0
+    });
+  }
+  // Clear ref from URL and localStorage
+  window.history.replaceState({}, '', window.location.pathname);
+  localStorage.removeItem('nexads_ref');
+}
+
+// Save ref code from URL immediately on page load (before login/register)
+(function saveRefFromUrl(){
+  const urlParams = new URLSearchParams(window.location.search);
+  const ref = urlParams.get('ref');
+  if(ref) localStorage.setItem('nexads_ref', ref);
+})();
+
+// ══════════════════════════════════════════════
+// ADMIN: OPERAÇÕES EM TEMPO REAL
+// ══════════════════════════════════════════════
+let opFeed = [];
+
+async function loadOperacoes(){
+  if(!allAdminPedidos.length) await loadAdminPedidos();
+  const hoje = new Date().toISOString().slice(0,10);
+  const semanaAtras = new Date(Date.now()-7*86400000).toISOString().slice(0,10);
+  const mesAtras = new Date(Date.now()-30*86400000).toISOString().slice(0,10);
+  const data = allAdminPedidos;
+
+  // Pedidos
+  document.getElementById('op-ped-total').textContent = data.length;
+  document.getElementById('op-ped-aprovados').textContent = data.filter(p=>p.status==='aprovado').length;
+  document.getElementById('op-ped-pendentes').textContent = data.filter(p=>['pendente','em_analise'].includes(p.status)).length;
+  document.getElementById('op-ped-rejeitados').textContent = data.filter(p=>p.status==='rejeitado').length;
+
+  // Faturamento
+  const aprov = data.filter(p=>p.status==='aprovado');
+  const fatHoje = aprov.filter(p=>p.created_at?.slice(0,10)===hoje).reduce((s,p)=>s+Number(p.valor_kz),0);
+  const fatSem = aprov.filter(p=>p.created_at?.slice(0,10)>=semanaAtras).reduce((s,p)=>s+Number(p.valor_kz),0);
+  const fatMes = aprov.filter(p=>p.created_at?.slice(0,10)>=mesAtras).reduce((s,p)=>s+Number(p.valor_kz),0);
+  const fatTotal = aprov.reduce((s,p)=>s+Number(p.valor_kz),0);
+  const fatHojeR = aprov.filter(p=>p.created_at?.slice(0,10)===hoje).reduce((s,p)=>s+Number(p.valor_usd),0);
+  document.getElementById('op-fat-hoje').textContent = fatHoje.toLocaleString('pt-AO')+' Kz';
+  document.getElementById('op-fat-hoje-r').textContent = 'R$ '+fatHojeR.toFixed(2);
+  document.getElementById('op-fat-semana').textContent = fatSem.toLocaleString('pt-AO')+' Kz';
+  document.getElementById('op-fat-mes').textContent = fatMes.toLocaleString('pt-AO')+' Kz';
+  document.getElementById('op-fat-total').textContent = fatTotal.toLocaleString('pt-AO')+' Kz';
+
+  // Utilizadores via perfis
+  try{
+    const {data: users} = await sb.from('perfis').select('user_id,created_at');
+    const u = users||[];
+    document.getElementById('op-users-total').textContent = u.length;
+    document.getElementById('op-users-hoje').textContent = u.filter(x=>x.created_at?.slice(0,10)===hoje).length;
+    document.getElementById('op-users-semana').textContent = u.filter(x=>x.created_at?.slice(0,10)>=semanaAtras).length;
+    document.getElementById('op-users-mes').textContent = u.filter(x=>x.created_at?.slice(0,10)>=mesAtras).length;
+    const comPedidos = new Set(data.map(p=>p.user_id)).size;
+    document.getElementById('op-users-activos').textContent = comPedidos;
+    document.getElementById('op-users-inativos').textContent = Math.max(0,u.length-comPedidos);
+  }catch(e){}
+
+  // Feed de actividade
+  renderOpFeed(data.slice(0,20));
+}
+
+function renderOpFeed(data){
+  const body = document.getElementById('op-feed-body');
+  if(!data.length){body.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--t3);padding:20px">Sem actividade.</td></tr>';return}
+  body.innerHTML = data.map(p=>{
+    const ev = p.status==='aprovado'?'✅ Pedido aprovado':p.status==='rejeitado'?'❌ Pedido rejeitado':p.status==='em_analise'?'🔍 Em análise':'📩 Novo pedido';
+    return `<tr>
+      <td>${ev}</td>
+      <td style="color:var(--t2)">${p.nome} — ${Number(p.valor_kz).toLocaleString('pt-AO')} Kz</td>
+      <td style="color:var(--t3);font-size:11px">${fmtDateFull(p.created_at)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// ADMIN: RELATÓRIO UTILIZADORES
+// ══════════════════════════════════════════════
+let relUsersData = [];
+
+async function loadRelUsers(){
+  const periodo = document.getElementById('rel-users-periodo')?.value||'30';
+  const {data: pedidos} = await sb.from('pedidos').select('user_id,nome,email,telefone,created_at,valor_kz,status');
+  const p = pedidos||[];
+  const cutoff = getPeriodoCutoff(periodo);
+  const filtered = cutoff ? p.filter(x=>x.created_at>=cutoff) : p;
+
+  // Group by user
+  const userMap = {};
+  p.forEach(x=>{
+    if(!userMap[x.user_id]) userMap[x.user_id]={nome:x.nome,email:x.email,telefone:x.telefone,created_at:x.created_at,pedidos:0,totalKz:0};
+    userMap[x.user_id].pedidos++;
+    if(x.status==='aprovado') userMap[x.user_id].totalKz+=Number(x.valor_kz);
+  });
+
+  const users = Object.values(userMap);
+  const filtUsers = cutoff ? users.filter(u=>u.created_at>=cutoff) : users;
+  relUsersData = filtUsers;
+
+  document.getElementById('rel-users-count').textContent = filtUsers.length;
+  document.getElementById('rel-users-ativos').textContent = filtUsers.filter(u=>u.pedidos>0).length;
+  document.getElementById('rel-users-inativos').textContent = filtUsers.filter(u=>u.pedidos===0).length;
+
+  const body = document.getElementById('rel-users-body');
+  if(!filtUsers.length){body.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:28px">Nenhum utilizador no período.</td></tr>';return}
+  body.innerHTML = filtUsers.map(u=>`<tr>
+    <td style="font-weight:600;color:var(--t1)">${u.nome}</td>
+    <td style="color:var(--t2)">${u.email}</td>
+    <td style="color:var(--t3)">${u.telefone||'—'}</td>
+    <td style="color:var(--t3);font-size:11px">${fmtDate(u.created_at)}</td>
+    <td style="font-weight:700">${u.pedidos}</td>
+    <td style="color:var(--g);font-weight:700">${u.totalKz.toLocaleString('pt-AO')} Kz</td>
+    <td>${u.pedidos>0?'<span class="badge b-g"><span class="bd"></span>Activo</span>':'<span class="badge b-b"><span class="bd"></span>Inactivo</span>'}</td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// ADMIN: RELATÓRIO FINANCEIRO
+// ══════════════════════════════════════════════
+let relFinData = [];
+
+async function loadRelFinanceiro(){
+  const periodo = document.getElementById('rel-fin-periodo')?.value||'30';
+  const cutoff = getPeriodoCutoff(periodo);
+  const {data} = await sb.from('pedidos').select('*').eq('status','aprovado').order('created_at',{ascending:false});
+  const all = data||[];
+  const filtered = cutoff ? all.filter(p=>p.created_at>=cutoff) : all;
+  relFinData = filtered;
+
+  const totalKz = filtered.reduce((s,p)=>s+Number(p.valor_kz),0);
+  const totalR = filtered.reduce((s,p)=>s+Number(p.valor_usd),0);
+  const ticket = filtered.length>0?totalKz/filtered.length:0;
+  const lucro = totalR*13;
+
+  document.getElementById('fin-receita-total').textContent = totalKz.toLocaleString('pt-AO')+' Kz';
+  document.getElementById('fin-receita-total-r').textContent = 'R$ '+totalR.toFixed(2);
+  document.getElementById('fin-vendas').textContent = filtered.length;
+  document.getElementById('fin-ticket').textContent = ticket.toLocaleString('pt-AO')+' Kz';
+  document.getElementById('fin-lucro').textContent = lucro.toLocaleString('pt-AO')+' Kz';
+
+  // Gráfico de barras
+  renderFinChart(filtered);
+
+  const body = document.getElementById('fin-table-body');
+  if(!filtered.length){body.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:28px">Sem dados no período.</td></tr>';return}
+  body.innerHTML = filtered.map(p=>`<tr>
+    <td><span style="font-family:monospace;font-size:11px;color:var(--g);font-weight:700">#NX-${String(p.id).padStart(4,'0')}</span></td>
+    <td style="font-weight:600;color:var(--t1)">${p.nome}</td>
+    <td style="color:var(--t3);font-size:11px">${fmtDate(p.created_at)}</td>
+    <td style="font-weight:700;color:var(--t1)">${Number(p.valor_kz).toLocaleString('pt-AO')} Kz</td>
+    <td style="color:var(--g);font-weight:700">R$ ${Number(p.valor_usd).toFixed(2)}</td>
+    <td style="color:var(--t3)">${fmtMetodo(p.metodo_pagamento)}</td>
+    <td>${statusBadge(p.status)}</td>
+  </tr>`).join('');
+}
+
+function renderFinChart(data){
+  const chart = document.getElementById('fin-chart');
+  const labels = document.getElementById('fin-chart-labels');
+  if(!chart) return;
+
+  // Group by day
+  const byDay = {};
+  data.forEach(p=>{
+    const d = p.created_at?.slice(0,10);
+    if(d) byDay[d]=(byDay[d]||0)+Number(p.valor_kz);
+  });
+  const days = Object.keys(byDay).sort().slice(-14); // last 14 days
+  if(!days.length){chart.innerHTML='<div style="color:var(--t3);font-size:12px">Sem dados</div>';return}
+  const max = Math.max(...days.map(d=>byDay[d]));
+
+  chart.innerHTML = days.map(d=>{
+    const pct = max>0?(byDay[d]/max*100):0;
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:24px">
+      <div style="font-size:9px;color:var(--t3);white-space:nowrap;transform:rotate(-30deg);margin-bottom:2px">${(byDay[d]/1000).toFixed(0)}k</div>
+      <div style="width:100%;background:var(--g);border-radius:4px 4px 0 0;height:${Math.max(4,pct)}%;opacity:.85;transition:opacity .2s" title="${d}: ${byDay[d].toLocaleString('pt-AO')} Kz"></div>
+    </div>`;
+  }).join('');
+
+  labels.innerHTML = days.map(d=>`<div style="flex:1;font-size:8px;color:var(--t3);text-align:center;white-space:nowrap;overflow:hidden">${d.slice(5)}</div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// ADMIN: RELATÓRIO PEDIDOS
+// ══════════════════════════════════════════════
+let relPedData = [];
+
+async function loadRelPedidos(){
+  const periodo = document.getElementById('rel-ped-periodo')?.value||'30';
+  const cutoff = getPeriodoCutoff(periodo);
+  const {data} = await sb.from('pedidos').select('*').order('created_at',{ascending:false});
+  const all = data||[];
+  const filtered = cutoff ? all.filter(p=>p.created_at>=cutoff) : all;
+  relPedData = filtered;
+
+  // IDs correctos conforme o HTML
+  const elTotal = document.getElementById('rp-total');
+  const elAprov = document.getElementById('rp-aprovados');
+  const elPend  = document.getElementById('rp-pendentes');
+  const elRej   = document.getElementById('rp-rejeitados');
+  const body    = document.getElementById('rp-table-body');
+
+  if(elTotal) elTotal.textContent = filtered.length;
+  if(elAprov) elAprov.textContent = filtered.filter(p=>p.status==='aprovado').length;
+  if(elPend)  elPend.textContent  = filtered.filter(p=>['pendente','em_analise'].includes(p.status)).length;
+  if(elRej)   elRej.textContent   = filtered.filter(p=>p.status==='rejeitado').length;
+
+  if(!body) return;
+  if(!filtered.length){
+    body.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:28px">Sem pedidos no período.</td></tr>';
+    return;
+  }
+  body.innerHTML = filtered.map(p=>`<tr>
+    <td><span style="font-family:monospace;font-size:11px;color:var(--g);font-weight:700">#NX-${String(p.id).padStart(4,'0')}</span></td>
+    <td style="font-weight:600;color:var(--t1)">${p.nome||'—'}</td>
+    <td style="color:var(--t2)">${fmtDate(p.created_at)}</td>
+    <td style="font-weight:700;color:var(--t1)">${Number(p.valor_kz).toLocaleString('pt-AO')} Kz</td>
+    <td style="color:var(--g);font-weight:700">R$ ${Number(p.valor_usd).toFixed(2)}</td>
+    <td style="color:var(--t3);font-size:11px">${fmtMetodo(p.metodo_pagamento)}</td>
+    <td>${statusBadge(p.status)}</td>
+    <td style="font-size:11px;color:var(--t3)">${p.tratado_por_nome||'—'}</td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// ADMIN: LOGS DE ACTIVIDADE
+// ══════════════════════════════════════════════
+async function loadLogs(){
+  const {data} = await sb.from('logs_admin').select('*').order('created_at',{ascending:false}).limit(200);
+  allLogsData = data||[];
+  renderLogs(allLogsData);
+}
+
+async function gravarLog(accao, detalhe){
+  try{
+    await sb.from('logs_admin').insert({
+      admin_id: currentUser.id,
+      admin_nome: currentUser.user_metadata?.full_name||currentUser.email,
+      accao, detalhe,
+      ip: 'N/A'
+    });
+  }catch(e){}
+}
+
+let allLogsData = [];
+
+function filterLogs(v){
+  const q = v.toLowerCase();
+  const filtered = allLogsData.filter(l=>
+    (l.admin_nome||'').toLowerCase().includes(q)||
+    (l.accao||'').toLowerCase().includes(q)||
+    (l.detalhe||'').toLowerCase().includes(q)
+  );
+  renderLogs(filtered);
+}
+
+function renderLogs(logs){
+  const body = document.getElementById('logs-body');
+  if(!body) return;
+  if(!logs.length){
+    body.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--t3);padding:28px">Sem registos.</td></tr>';
+    return;
+  }
+  body.innerHTML = logs.map(l=>`<tr>
+    <td style="font-size:11px;color:var(--t3)">${fmtDateFull(l.created_at)}</td>
+    <td style="font-weight:600;color:var(--t1)">${l.admin_nome||'—'}</td>
+    <td style="color:var(--t2)">${l.accao||'—'}</td>
+    <td style="color:var(--t3);font-size:11px">${l.detalhe||'—'}</td>
+    <td style="color:var(--t3);font-size:10px">${l.ip||'—'}</td>
+  </tr>`).join('');
+}
+
+function exportLogs(tipo){
+  if(!allLogsData.length){ toast('Sem logs para exportar','error'); return; }
+  const mapped = allLogsData.map(l=>({
+    'Data/Hora': fmtDateFull(l.created_at),
+    'Admin': l.admin_nome||'—',
+    'Acção': l.accao||'—',
+    'Detalhe': l.detalhe||'—',
+    'IP': l.ip||'—'
+  }));
+  if(tipo==='csv') exportCSV(mapped, 'logs-actividade');
+  toast('✅ Logs exportados!');
+}
+
+// ══════════════════════════════════════════════
+// HELPER: PERÍODO CUTOFF
+// ══════════════════════════════════════════════
+function getPeriodoCutoff(periodo){
+  const now = new Date();
+  if(periodo==='hoje') return new Date().toISOString().slice(0,10)+'T00:00:00';
+  if(periodo==='7') return new Date(now-7*86400000).toISOString();
+  if(periodo==='30') return new Date(now-30*86400000).toISOString();
+  if(periodo==='mes') return new Date(now.getFullYear(),now.getMonth(),1).toISOString();
+  if(periodo==='ano') return new Date(now.getFullYear(),0,1).toISOString();
+  return null; // total
+}
+
+// ══════════════════════════════════════════════
+// EXPORTAÇÕES PDF / EXCEL / CSV
+// ══════════════════════════════════════════════
+function exportRelUsers(tipo){
+  if(tipo==='csv') return exportCSV(relUsersData.map(u=>({Nome:u.nome,Email:u.email,Telefone:u.telefone||'',Cadastro:fmtDate(u.created_at),Pedidos:u.pedidos,'Total Kz':u.totalKz})),'relatorio-utilizadores');
+  if(tipo==='xlsx') return exportXLSX(relUsersData.map(u=>({Nome:u.nome,Email:u.email,Telefone:u.telefone||'',Cadastro:fmtDate(u.created_at),Pedidos:u.pedidos,'Total Kz':u.totalKz})),'relatorio-utilizadores');
+  if(tipo==='pdf') return exportPDF('Relatório de Utilizadores', relUsersData.map(u=>[u.nome,u.email,u.telefone||'—',fmtDate(u.created_at),u.pedidos,u.totalKz.toLocaleString('pt-AO')+' Kz',u.pedidos>0?'Activo':'Inactivo']),['Nome','Email','Tel','Cadastro','Pedidos','Total Kz','Status']);
+}
+
+function exportRelFin(tipo){
+  if(tipo==='csv') return exportCSV(relFinData.map(p=>({'Nº Pedido':'#NX-'+String(p.id).padStart(4,'0'),Cliente:p.nome,Data:fmtDate(p.created_at),'Valor Kz':p.valor_kz,'Valor R$':p.valor_usd,Método:fmtMetodo(p.metodo_pagamento),Estado:p.status})),'relatorio-financeiro');
+  if(tipo==='xlsx') return exportXLSX(relFinData.map(p=>({'Nº Pedido':'#NX-'+String(p.id).padStart(4,'0'),Cliente:p.nome,Data:fmtDate(p.created_at),'Valor Kz':p.valor_kz,'Valor R$':p.valor_usd,Método:fmtMetodo(p.metodo_pagamento),Estado:p.status})),'relatorio-financeiro');
+  if(tipo==='pdf') return exportPDF('Relatório Financeiro',relFinData.map(p=>['#NX-'+String(p.id).padStart(4,'0'),p.nome,fmtDate(p.created_at),Number(p.valor_kz).toLocaleString('pt-AO')+' Kz','R$ '+Number(p.valor_usd).toFixed(2),fmtMetodo(p.metodo_pagamento),p.status]),['Pedido','Cliente','Data','Valor Kz','Valor R$','Método','Estado']);
+}
+
+function exportRelPed(tipo){
+  if(tipo==='csv') return exportCSV(relPedData.map(p=>({'Nº':'#NX-'+String(p.id).padStart(4,'0'),Cliente:p.nome,Email:p.email,'Valor Kz':p.valor_kz,'Valor R$':p.valor_usd,Data:fmtDate(p.created_at),Estado:p.status})),'relatorio-pedidos');
+  if(tipo==='xlsx') return exportXLSX(relPedData.map(p=>({'Nº':'#NX-'+String(p.id).padStart(4,'0'),Cliente:p.nome,Email:p.email,'Valor Kz':p.valor_kz,'Valor R$':p.valor_usd,Data:fmtDate(p.created_at),Estado:p.status})),'relatorio-pedidos');
+  if(tipo==='pdf') return exportPDF('Relatório de Pedidos',relPedData.map(p=>['#NX-'+String(p.id).padStart(4,'0'),p.nome,p.email,Number(p.valor_kz).toLocaleString('pt-AO')+' Kz','R$ '+Number(p.valor_usd).toFixed(2),fmtDate(p.created_at),p.status]),['Nº','Cliente','Email','Valor Kz','Valor R$','Data','Estado']);
+}
+
+function exportCSV(data, filename){
+  if(!data.length) return toast('Sem dados para exportar','error');
+  const keys = Object.keys(data[0]);
+  const csv = '\uFEFF' + [keys.join(';'), ...data.map(r=>keys.map(k=>'"'+(String(r[k]||'').replace(/"/g,'""'))+'"').join(';'))].join('\n');
+  download(new Blob([csv],{type:'text/csv;charset=utf-8'}), filename+'.csv');
+  toast('✅ CSV exportado!');
+}
+
+function exportXLSX(data, filename){
+  if(!data.length) return toast('Sem dados para exportar','error');
+  const keys = Object.keys(data[0]);
+  let xml = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Dados"><Table>`;
+  xml += '<Row>'+keys.map(k=>`<Cell><Data ss:Type="String">${k}</Data></Cell>`).join('')+'</Row>';
+  data.forEach(r=>{ xml += '<Row>'+keys.map(k=>`<Cell><Data ss:Type="String">${r[k]||''}</Data></Cell>`).join('')+'</Row>'; });
+  xml += '</Table></Worksheet></Workbook>';
+  download(new Blob([xml],{type:'application/vnd.ms-excel'}), filename+'.xls');
+  toast('Excel exportado!');
+}
+
+function exportPDF(titulo, rows, cols){
+  if(!rows.length) return toast('Sem dados para exportar','error');
+  const now = new Date().toLocaleString('pt-AO');
+  let html = `<html><head><meta charset="UTF-8"><style>
+    body{font-family:Arial,sans-serif;margin:32px;color:#1a1a1a}
+    .header{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #0F8F67;padding-bottom:16px;margin-bottom:24px}
+    .logo{font-size:22px;font-weight:900;color:#0F8F67;letter-spacing:-1px}
+    .meta{font-size:11px;color:#666;text-align:right;line-height:1.6}
+    h2{font-size:16px;color:#111;margin-bottom:16px}
+    table{width:100%;border-collapse:collapse;font-size:11px}
+    th{background:#0F8F67;color:#fff;padding:8px 10px;text-align:left;font-weight:700}
+    td{padding:7px 10px;border-bottom:1px solid #eee;color:#333}
+    tr:nth-child(even) td{background:#f9f9f9}
+    .footer{margin-top:24px;font-size:10px;color:#999;text-align:center;border-top:1px solid #eee;padding-top:12px}
+  </style></head><body>
+  <div class="header"><div class="logo">NexAds</div><div class="meta"><b>${titulo}</b><br>Data de emissão: ${now}<br>NexAds Angola</div></div>
+  <h2>${titulo}</h2>
+  <table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}
+  </tbody></table>
+  <div class="footer">Documento gerado automaticamente pela plataforma NexAds · ${now}</div>
+  </body></html>`;
+  const w = window.open('','_blank');
+  w.document.write(html);
+  w.document.close();
+  setTimeout(()=>w.print(), 500);
+}
+
+function download(blob, filename){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 100);
+}
+
+// ══ INIT: check existing session ══
+(async()=>{
+  const{data:{session}}=await sb.auth.getSession();
+  if(session){
+    await enterApp(session.user);
+  }else{
+    document.getElementById('auth').classList.add('on');
+  }
+  sb.auth.onAuthStateChange(async(event,session)=>{
+    if(event==='SIGNED_IN'&&session)await enterApp(session.user);
+  });
+})();
+</script>
+
+<!-- WhatsApp Floating Button -->
+<a href="https://wa.me/244932076635" target="_blank" id="wa-float" style="position:fixed;bottom:24px;right:24px;z-index:9998;width:52px;height:52px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,.4);transition:transform .2s,box-shadow .2s;text-decoration:none" onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 6px 28px rgba(37,211,102,.5)'" onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 4px 20px rgba(37,211,102,.4)'" title="Fale connosco no WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.855L.057 23.885a.5.5 0 00.611.611l6.03-1.471A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.938a9.938 9.938 0 01-5.065-1.383l-.363-.216-3.764.917.934-3.764-.236-.374A9.938 9.938 0 0112 2.062c5.457 0 9.938 4.481 9.938 9.938S17.457 21.938 12 21.938z"/></svg>
+</a>
+</body>
+</html>
